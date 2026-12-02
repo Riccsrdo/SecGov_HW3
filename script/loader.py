@@ -8,6 +8,12 @@ import sys
 import csv
 import argparse
 
+class ValidationError(Exception):
+    """Raised when network.json is structurally or referentially invalid."""
+
+# Privileges used in the model
+PRIV_RANK = {"none": 0, "guest": 0, "user": 1, "root": 2}
+
 def load(path):
     """Read and JSON-parse the file. Fails loudly on bad JSON."""
     try:
@@ -37,7 +43,7 @@ def validate(data):
 
     hosts = net.get("hosts", [])
     host_ids = set()
-    # 2a. Per-host structural checks
+    # Per-host structural checks
     for i, h in enumerate(hosts):
         hid = h.get("id")
         if not hid:
@@ -64,7 +70,7 @@ def validate(data):
                     f"service '{mc.get('service')}'."
                 )
 
-    # 2b. Firewall rules must reference real zones/hosts.
+    # Firewall rules must reference real zones/hosts.
     for r in net.get("firewall_rules", []):
         for key in ("src_zone", "dst_zone"):
             if r.get(key) not in zones:
@@ -74,13 +80,13 @@ def validate(data):
             if hv not in ("*", None) and hv not in host_ids:
                 errors.append(f"Firewall rule references unknown {key}: {hv}")
 
-    # 2c. Trust relations must reference real hosts.
+    # Trust relations must reference real hosts.
     for t in net.get("trust_relations", []):
         for key in ("from_host", "to_host"):
             if t.get(key) not in host_ids:
                 errors.append(f"Trust {t.get('id')} references unknown host {t.get(key)}")
 
-    # 2d. Goals and mitigation targets must reference real hosts/CVEs.
+    # Goals and mitigation targets must reference real hosts/CVEs.
     all_cves = {v["cve"] for h in hosts for v in h.get("vulnerabilities", [])}
     for g in data.get("goals", []):
         if g.get("host") not in host_ids:
@@ -180,6 +186,45 @@ def write_reachability_csv(matrix, filename):
                 row.append("|".join(map(str, sorted(ports))) if ports else "") # join ports with |, or empty string if no ports
             writer.writerow(row)
 
+
+def emit_dfd(model, path):
+    # automated DFD lvl 1 generator
+    # zones are treated as trust boundaries
+    # hosts as processes
+    # external data flows are treated as external entities
+    # data flows are the errors
+
+    try:
+        import graphviz
+    except ImportError:
+        print("Graphviz is required to emit DFDs. Please install it.", file=sys.stderr)
+        return
+    
+    g = graphviz.Digraph("DFD", format="png")
+    g.attr(rankdir="LR") # left to right
+    # one cluster per zone, dashed if untrusted
+    for zone_id, zone in model.zones.items():
+        with g.subgraph(name=f"cluster_{zone_id}") as c:
+            trusted = zone.get("trusted", False)
+            c.attr(label=f"{zone_id} ({'trusted' if trusted else 'UNtrusted'})",
+                   style="dashed" if not trusted else "solid")
+            for hid, h in model.hosts.items():
+                if h["zone"] == zone_id:
+                    c.node(hid, f"{hid}\n{h['name']}", shape="ellipse")
+        
+    # external entities
+    ext = {f["src"] for f in model.flows if str(f["src"]).startswith("ext-")}
+    for e in ext:
+        g.node(e, e, shape="box")
+
+
+    # data flows
+    for f in model.flows:
+        g.edge(str(f["src"]), str(f["dst"]), label=f.get("data", ""))
+    g.render(path.replace(".png", ""), cleanup=True)
+    print(f"DFD written to {path}")
+
+
 def main():
     # parse command line arguments
     ap = argparse.ArgumentParser(description="LOADER — validate & model the network")
@@ -205,6 +250,9 @@ def main():
     if args.emit_reachability:
         write_reachability_csv(reachability(model), args.emit_reachability)
         print("Reachability matrix ->", args.emit_reachability)
+
+    if args.emit_dfd:
+        emit_dfd(model, args.emit_dfd)
 
 if __name__ == '__main__':
     main()
