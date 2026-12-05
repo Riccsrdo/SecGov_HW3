@@ -199,3 +199,47 @@ def _is_blocked(model, blocked, src_host, dst_host):
             return True
     return False
 
+#Path enumration + risk scoring part
+def score_path(G, path):
+    lambdas, last_impact = [], 0.0
+    for a, b in zip(path, path[1:]):
+        e = G.edges[a, b]
+        if e.get("lam"):
+            lambdas.append(e["lam"])
+            last_impact = e.get("cia", last_impact)
+    if not lambdas:
+        return None
+    mtao = sum(1.0 / lam for lam in lambdas)
+    frac = min(max((mtao - 1.0) / mtao, 1e-9), 0.999999)
+    likelihood = -20.0 * math.log10(frac)
+    return {"len": len(lambdas), "mtao": mtao,
+            "likelihood": likelihood, "impact": last_impact,
+            "risk": likelihood * last_impact}
+
+
+def enumerate_goal(G, start, goal_host, goal_priv, cutoff=10):
+    target = node(goal_priv, goal_host)
+    if start not in G or target not in G:
+        return [], 0.0
+    t0 = time.time()
+    scored = []
+    for p in nx.all_simple_paths(G, start, target, cutoff=cutoff):
+        s = score_path(G, p)
+        if s:
+            s["path"] = p
+            scored.append(s)
+    scored.sort(key=lambda s: s["risk"], reverse=True)
+    return scored, time.time() - t0
+
+
+def analyse(model, cvss, start=None, cutoff=9, **build_kwargs):
+    G = build_graph(model, cvss, **build_kwargs)
+    start = start or node("guest", "ATTACKER")
+    results = {}
+    for g in model.goals:
+        paths, secs = enumerate_goal(G, start, g["host"], g["privilege"], cutoff)
+        for p in paths:
+            p["goal"] = g["id"]
+        results[g["id"]] = {"goal": g, "paths": paths, "seconds": secs,
+                            "target_risk": max((p["risk"] for p in paths), default=0.0)}
+    return G, results
