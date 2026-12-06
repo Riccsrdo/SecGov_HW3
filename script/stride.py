@@ -32,6 +32,18 @@ STRIDE = {
     "E": ("Elevation of privilege", "Authorization"),
 }
 
+# Match each flow protocol to the service names used in network.json.
+# The port is taken from the declared service, not guessed from the protocol:
+# for example, an HTTP service may run on 80, 8080 or 3000.
+PROTOCOL_SERVICES = {
+    "HTTPS": {"https"},
+    "HTTP": {"http"},
+    "MYSQL": {"mysql"},
+    "POSTGRESQL": {"postgres"},
+    "SSH": {"ssh"},
+    "FTP": {"ftp"},
+}
+
 def enumerate_elements(model):
     """Collect the four types of elements used in our threat model."""
     elements = []
@@ -174,6 +186,85 @@ def network_context(model):
 
     return contexts
 
+def flow_issue(model, flow, reach):
+    """Return a review reason if the flow cannot be supported by the model."""
+
+    # This version checks flows whose destination is one of our hosts.
+    # An external destination needs a different outbound-service analysis.
+    if flow["dst"] not in model.hosts:
+        return (
+            "External destination: outbound service matching "
+            "is not implemented."
+        )
+
+    # Find which destination service should implement this protocol.
+    service_names = PROTOCOL_SERVICES.get(flow["protocol"].upper())
+
+    if service_names is None:
+        return (
+            f"Unknown protocol-to-service rule: {flow['protocol']}."
+        )
+
+    # Collect the actual ports of matching services on the destination.
+    # Port 0 is excluded because it represents a local component.
+    destination = model.hosts[flow["dst"]]
+    target_ports = {
+        service["port"]
+        for service in destination["services"]
+        if service["name"].lower() in service_names
+        and service["port"] > 0
+    }
+
+    if not target_ports:
+        return (
+            f"{flow['protocol']} flow to {flow['dst']}, but no matching "
+            "destination service is declared. Clarify the model."
+        )
+
+    # For ext-* entities, use Internet firewall permissions.
+    # This is a connectivity assumption, not a claim that the entity
+    # itself is an attacker.
+    source = (
+        flow["src"]
+        if flow["src"] in model.hosts
+        else "ATTACKER"
+    )
+
+    allowed_ports = reach.get(source, {}).get(flow["dst"], set())
+
+    # At least one matching service port must be permitted.
+    if not target_ports.intersection(allowed_ports):
+        return (
+            "The declared flow has no matching firewall "
+            "permission for its service."
+        )
+
+    # An empty string means that these consistency checks passed.
+    # It does not mean that the flow is secure.
+    return ""
+
+def boundary_crossings(model, route):
+    """Describe the zone changes along a flow or potential network route."""
+    zones = []
+
+    for host in route:
+        if host in model.hosts:
+            zones.append(model.zone_of(host))
+        elif host == "ATTACKER":
+            zones.append("internet")
+        else:
+            zones.append("external")
+
+    # Compare consecutive zones. A boundary exists whenever the zone changes,
+    # even if both zones are marked as trusted.
+    crossings = [
+        f"{source_zone} -> {target_zone}"
+        for source_zone, target_zone in zip(zones, zones[1:])
+        if source_zone != target_zone
+    ]
+
+    return "; ".join(crossings) or "none on this modelled route"
+
 def main():
     # The input path is supplied when running the script, for example:
     # python script/stride.py network.json
@@ -247,6 +338,30 @@ def main():
         )
 
     print("Network routes do not prove successful exploitation.")
+
+    # Review the declared flows separately from the potential network routes.
+    reach = reachability(model)
+    consistent_flows = 0
+    review_flows = 0
+
+    print("\nData-flow consistency:")
+
+    for flow in sorted(model.flows, key=lambda item: item["id"]):
+        issue = flow_issue(model, flow, reach)
+        boundary = boundary_crossings(
+            model,
+            [flow["src"], flow["dst"]],
+        )
+
+        if issue:
+            review_flows += 1
+            print(f"  {flow['id']}: REVIEW - {issue}")
+        else:
+            consistent_flows += 1
+            print(f"  {flow['id']}: OK - {boundary}")
+
+    print(f"Consistent flows: {consistent_flows}")
+    print(f"Flows requiring review: {review_flows}")
 
     return 0
 
