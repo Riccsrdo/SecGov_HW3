@@ -170,18 +170,24 @@ def network_context(model):
         visited = {origin}
         pending = deque([origin])
 
+        # Keep one network route for each host so we can explain
+        # how it enters the analysis. This is not a verified exploit path.
+        routes = {origin: [origin]}
+
         while pending:
             source = pending.popleft()
 
             for target in service_links.get(source, {}):
                 if target not in visited:
                     visited.add(target)
+                    routes[target] = routes[source] + [target]
                     pending.append(target)
 
         contexts[scenario["id"]] = {
             "origin": origin,
             "direct": service_links.get(origin, {}),
             "potential": sorted(visited.intersection(model.hosts)),
+            "routes": routes,
         }
 
     return contexts
@@ -264,6 +270,280 @@ def boundary_crossings(model, route):
     ]
 
     return "; ".join(crossings) or "none on this modelled route"
+
+def access_context(model, contexts, targets):
+    """Explain one potential access route per scenario for the element."""
+    descriptions = []
+    boundaries = []
+
+    for scenario_id, context in contexts.items():
+        routes = [
+            context["routes"][host]
+            for host in targets
+            if host in context["routes"]
+        ]
+
+        if not routes:
+            continue
+
+        # Use a shortest available route to keep the explanation readable.
+        route = min(routes, key=lambda item: (len(item), item))
+
+        if len(route) == 1:
+            text = f"{scenario_id}: initial access on {route[0]}"
+        elif len(route) == 2:
+            text = (
+                f"{scenario_id}: service connectivity via "
+                f"{' -> '.join(route)}"
+            )
+        else:
+            text = (
+                f"{scenario_id}: potential route {' -> '.join(route)}; "
+                "intermediate host compromise would be required"
+            )
+
+        descriptions.append(text)
+        boundaries.append(
+            f"{scenario_id}: {boundary_crossings(model, route)}"
+        )
+
+    return " | ".join(descriptions), " | ".join(boundaries)
+
+def threat_description(model, element, category):
+    """Describe the possible effect and its prerequisite."""
+    kind = element["kind"]
+    name = element["name"]
+
+    if kind == "process":
+        host_id = element["host"]
+        host = model.hosts[host_id]
+
+        effects = {
+            "Spoofing": (
+                "impersonate a legitimate account or the service "
+                "if credentials or identity checks are compromised"
+            ),
+            "Tampering": (
+                "alter application operations or configuration "
+                "if write access is gained"
+            ),
+            "Repudiation": (
+                "deny actions if audit records fail to bind "
+                "the actor to those actions"
+            ),
+            "Information disclosure": (
+                "read application data if access controls fail "
+                "or sufficient access is gained"
+            ),
+            "Denial of service": (
+                "interrupt the service if an exploitable availability "
+                "weakness or sufficient resource exhaustion is possible"
+            ),
+            "Elevation of privilege": (
+                "gain permissions above the starting level if a suitable "
+                "privilege-escalation weakness is exploitable"
+            ),
+        }
+
+        assets = (
+            ", ".join(host.get("data_assets", []))
+            or "no data assets specified"
+        )
+
+        return (
+            f"On {host_id} ({name}, criticality "
+            f"{host['criticality']}/5), an attacker could "
+            f"{effects[category]}. Assets: {assets}."
+        )
+
+    if kind == "data_store":
+        effects = {
+            "Tampering": (
+                "change or delete records if write access is obtained"
+            ),
+            "Repudiation": (
+                "deny data changes if attributable audit evidence "
+                "is missing or can be altered"
+            ),
+            "Information disclosure": (
+                "read or copy protected records "
+                "if unauthorised read access is obtained"
+            ),
+            "Denial of service": (
+                "make the data unavailable if deletion, locking "
+                "or exhaustion is possible"
+            ),
+        }
+
+        return (
+            f"For logical store '{name}' on {element['host']}, "
+            f"an attacker could {effects[category]}. "
+            "The store is accessed through its host/application, "
+            "not treated as a separate network service."
+        )
+
+    if kind == "external_entity":
+        if category == "Spoofing":
+            return (
+                f"An attacker could impersonate '{name}' in its "
+                "declared interactions if that identity's credentials "
+                "or authentication checks are compromised."
+            )
+
+        return (
+            f"The actor using identity '{name}' could deny a transaction "
+            "if the system lacks adequate evidence linking the "
+            "identity to the action."
+        )
+
+    # The remaining element type is a data flow.
+    effects = {
+        "Tampering": (
+            "change the payload before sending or after reception "
+            "if a participating endpoint is compromised "
+            "with sufficient permissions"
+        ),
+        "Information disclosure": (
+            "read the plaintext at a participating endpoint "
+            "if that endpoint is compromised "
+            "with sufficient permissions"
+        ),
+        "Denial of service": (
+            "interrupt delivery if the destination service "
+            "can be disrupted or overwhelmed"
+        ),
+    }
+
+    text = (
+        f"Flow {element['id']} carries '{name}' from "
+        f"{element['src']} to {element['dst']} using "
+        f"{element['protocol']}. An attacker could {effects[category]}."
+    )
+
+    if (
+        element["protocol"].upper() in {"HTTPS", "SSH"}
+        and category != "Denial of service"
+    ):
+        text += (
+            " This does not assume that transport encryption is broken."
+        )
+
+    return text
+
+def assess_candidates(model, elements, candidates, contexts):
+    """Check scope and record why each candidate is retained or set aside."""
+    by_id = {element["id"]: element for element in elements}
+    reach = reachability(model)
+
+    accepted = []
+    review = []
+
+    for candidate in candidates:
+        element = by_id[candidate["element"]]
+        kind = element["kind"]
+
+        issues = []
+        targets = set()
+
+        if kind in {"process", "data_store"}:
+            targets.add(element["host"])
+
+        elif kind == "data_flow":
+            issue = flow_issue(model, element, reach)
+
+            if issue:
+                issues.append(issue)
+
+            targets.update(
+                host
+                for host in (element["src"], element["dst"])
+                if host in model.hosts
+            )
+
+        else:
+            # Assess external identities through their declared interactions.
+            for flow in model.flows:
+                if element["name"] in (flow["src"], flow["dst"]):
+                    issue = flow_issue(model, flow, reach)
+
+                    if issue:
+                        issues.append(issue)
+                    else:
+                        targets.update(
+                            host
+                            for host in (flow["src"], flow["dst"])
+                            if host in model.hosts
+                        )
+
+        context, boundaries = access_context(
+            model, contexts, targets
+        )
+
+        if issues and (kind == "data_flow" or not targets):
+            status = "model_conflict"
+            reason = " ".join(sorted(set(issues)))
+
+        elif not context:
+            status = "outside_modelled_access"
+            reason = (
+                "No service-connectivity route from S1/S2, or initial "
+                "host access, supports this element in the supplied model. "
+                "This does not prove safety against other attackers "
+                "or missing connectivity."
+            )
+
+        else:
+            status = "conditional"
+            reason = (
+                "Element type and network scope permit further analysis. "
+                "The description states prerequisites not established "
+                "by this JSON."
+            )
+
+            # For a flow, show the boundary between its actual endpoints.
+            if kind == "data_flow":
+                boundaries = boundary_crossings(
+                    model, [element["src"], element["dst"]]
+                )
+
+            elif kind == "external_entity":
+                boundaries = "; ".join(sorted({
+                    boundary_crossings(
+                        model, [flow["src"], flow["dst"]]
+                    )
+                    for flow in model.flows
+                    if element["name"] in (flow["src"], flow["dst"])
+                    and not flow_issue(model, flow, reach)
+                }))
+
+            accepted.append({
+                "id": candidate["id"],
+                "element": candidate["element"],
+                "stride": candidate["stride"],
+                "violated_property": candidate["violated_property"],
+                "description": (
+                    "CONDITIONAL THREAT: "
+                    + threat_description(
+                        model, element, candidate["stride"]
+                    )
+                    + " Network context: "
+                    + context
+                    + ". Connectivity alone does not establish "
+                    "exploitation or a control failure."
+                ),
+                "trust_boundary_crossed": boundaries,
+            })
+
+        # Keep every candidate in the review, including those not retained.
+        review.append({
+            "id": candidate["id"],
+            "element": candidate["element"],
+            "stride": candidate["stride"],
+            "status": status,
+            "reason": reason,
+        })
+
+    return accepted, review
 
 def main():
     # The input path is supplied when running the script, for example:
@@ -362,6 +642,37 @@ def main():
 
     print(f"Consistent flows: {consistent_flows}")
     print(f"Flows requiring review: {review_flows}")
+
+    threats, review = assess_candidates(
+        model, elements, candidates, contexts
+    )
+
+    statuses = Counter(row["status"] for row in review)
+
+    print("\nThreat assessment:")
+    print(f"Conditional threats: {len(threats)}")
+    print(
+        f"Outside modelled access: "
+        f"{statuses['outside_modelled_access']}"
+    )
+    print(
+        f"Model conflicts requiring review: "
+        f"{statuses['model_conflict']}"
+    )
+    print(f"Total candidates reviewed: {len(review)}")
+
+    # Show one complete example before adding CSV export.
+    if threats:
+        example = threats[0]
+        print("\nExample threat:")
+        print(f"ID: {example['id']}")
+        print(f"Element: {example['element']}")
+        print(f"STRIDE: {example['stride']}")
+        print(f"Description: {example['description']}")
+        print(
+            f"Trust boundaries: "
+            f"{example['trust_boundary_crossed']}"
+        )
 
     return 0
 
