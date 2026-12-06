@@ -1,10 +1,14 @@
 """Collect the vulnerabilities that will be mapped to attack libraries."""
 
 import argparse
+import csv
+import json
+import re
 import sys
+from pathlib import Path
 
+from fetch_data import check_nvd_response
 from loader import Model, ValidationError, load, validate
-
 
 def collect_vulnerabilities(model):
     """Keep one entry per CVE, together with all its host/service occurrences."""
@@ -34,6 +38,92 @@ def collect_misconfigurations(model):
 
     return inventory
 
+def load_nvd_records(path, expected_cves):
+    """Read our saved snapshot without making new network requests."""
+    snapshot = json.loads(path.read_text(encoding="utf-8"))
+    check_nvd_response(snapshot["response"], expected_cves)
+
+    records = {
+        item["cve"]["id"]: item["cve"]
+        for item in snapshot["response"]["vulnerabilities"]
+    }
+    return records, snapshot
+
+
+def build_cwe_table(inventory, records, snapshot):
+    """Keep every distinct reported CWE and explain missing classifications."""
+    rows = []
+
+    for cve, locations in sorted(inventory.items()):
+        record = records[cve]
+        cwe_sources = {}
+        other_values = set()
+
+        for weakness in record.get("weaknesses", []):
+            source = weakness.get("source", "unknown")
+            source_type = weakness.get("type", "unknown")
+            evidence = f"{source} ({source_type})"
+
+            for description in weakness.get("description", []):
+                value = description.get("value", "").strip()
+
+                # Placeholders such as NVD-CWE-noinfo are not CWE identifiers.
+                if re.fullmatch(r"CWE-\d+", value):
+                    cwe_sources.setdefault(value, set()).add(evidence)
+                elif value:
+                    other_values.add(value)
+
+        base = {
+            "cve": cve,
+            "locations": "; ".join(
+                f"{item['host']}:{item['service']}" for item in locations
+            ),
+            "other_reported_values": "; ".join(sorted(other_values)),
+            "snapshot_date": snapshot["retrieved_at_utc"],
+            "nvd_last_modified": record.get("lastModified", ""),
+        }
+
+        if cwe_sources:
+            # Keep multiple CWEs rather than choosing one without justification.
+            for cwe, sources in sorted(cwe_sources.items()):
+                rows.append({
+                    **base,
+                    "cwe": cwe,
+                    "weakness_sources": "; ".join(sorted(sources)),
+                    "status": "cwe_found",
+                    "reason": "Specific CWE reported in the NVD snapshot.",
+                })
+        else:
+            reason = "No specific CWE identifier in the saved weakness data."
+
+            if other_values:
+                reason += " Reported values: " + "; ".join(sorted(other_values))
+            else:
+                reason += " No non-empty weakness classification supplied."
+
+            rows.append({
+                **base,
+                "cwe": "",
+                "weakness_sources": "",
+                "status": "no_specific_cwe",
+                "reason": reason,
+            })
+
+    return rows
+
+
+def write_cwe_table(path, rows):
+    fields = [
+        "cve", "cwe", "locations", "weakness_sources", "status", "reason",
+        "other_reported_values", "snapshot_date", "nvd_last_modified",
+    ]
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    with path.open("w", newline="", encoding="utf-8-sig") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -69,7 +159,38 @@ def main():
         weakness = item["weakness"]
         print(f"  {weakness['id']}: {item['host']} ({weakness['service']})")
 
-    print("\nInventory only: attack-library mapping has not run yet.")
+    try:
+        records, snapshot = load_nvd_records(
+            Path("data/nvd/nvd_snapshot.json"), set(vulnerabilities)
+        )
+
+        rows = build_cwe_table(vulnerabilities, records, snapshot)
+        output = Path("output/cwe_mapping.csv")
+        write_cwe_table(output, rows)
+
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"CWE mapping error: {exc}", file=sys.stderr)
+        return 1
+
+    # Count distinct CVEs, not CSV rows: one CVE may have several CWEs.
+    with_cwe = {
+        row["cve"] for row in rows
+        if row["status"] == "cwe_found"
+    }
+
+    total = len(vulnerabilities)
+    coverage = 100 * len(with_cwe) / total if total else 0.0
+
+    print("\nCVE -> CWE results:")
+    print(
+        f"CVEs with a specific CWE: "
+        f"{len(with_cwe)}/{total} ({coverage:.2f}%)"
+    )
+    print(f"CVEs without a specific CWE: {total - len(with_cwe)}")
+    print(f"CSV rows: {len(rows)}")
+    print(f"Saved to: {output}")
+    print("This is first-hop coverage, not complete ATT&CK mapping coverage.")
+
     return 0
 
 

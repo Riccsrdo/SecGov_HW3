@@ -1,0 +1,27 @@
+﻿cve,cwe,locations,weakness_sources,status,reason,other_reported_values,snapshot_date,nvd_last_modified
+CVE-2011-2523,CWE-78,H05:ftp,nvd@nist.gov (Primary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-06-16T23:31:30.717
+CVE-2012-2122,CWE-287,H20:mysql,nvd@nist.gov (Primary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-06-16T23:41:02.110
+CVE-2016-5195,CWE-362,H20:kernel,134c704f-9b21-4f2e-91b3-4a467353bcc0 (Secondary); nvd@nist.gov (Primary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-06-17T00:48:56.647
+CVE-2017-0144,,H07:smb,,no_specific_cwe,No specific CWE identifier in the saved weakness data. Reported values: NVD-CWE-noinfo,NVD-CWE-noinfo,2026-12-06T15:11:34.298231+00:00,2026-08-14T05:16:53.770
+CVE-2017-5638,CWE-755,H17:http,134c704f-9b21-4f2e-91b3-4a467353bcc0 (Secondary); nvd@nist.gov (Primary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-06-17T01:20:54.013
+CVE-2017-7494,CWE-94,H14:smb,134c704f-9b21-4f2e-91b3-4a467353bcc0 (Secondary); nvd@nist.gov (Primary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-06-17T01:24:27.813
+CVE-2018-15473,CWE-362,H26:ssh,134c704f-9b21-4f2e-91b3-4a467353bcc0 (Secondary); nvd@nist.gov (Primary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-06-17T01:42:35.090
+CVE-2018-7600,CWE-20,H24:http,134c704f-9b21-4f2e-91b3-4a467353bcc0 (Secondary); nvd@nist.gov (Primary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-06-17T02:03:25.850
+CVE-2019-0708,CWE-416,H08:rdp,134c704f-9b21-4f2e-91b3-4a467353bcc0 (Secondary); nvd@nist.gov (Primary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-06-17T02:08:44.017
+CVE-2019-11510,CWE-22,H04:https,134c704f-9b21-4f2e-91b3-4a467353bcc0 (Secondary); nvd@nist.gov (Primary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-06-17T02:13:04.277
+CVE-2020-1472,,H13:netlogon,,no_specific_cwe,No specific CWE identifier in the saved weakness data. Reported values: NVD-CWE-noinfo,NVD-CWE-noinfo,2026-12-06T15:11:34.298231+00:00,2026-06-17T03:01:29.760
+CVE-2021-22205,CWE-94,H16:https,134c704f-9b21-4f2e-91b3-4a467353bcc0 (Secondary); nvd@nist.gov (Primary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-08-06T05:16:35.427
+CVE-2021-26855,CWE-918,H03:https,134c704f-9b21-4f2e-91b3-4a467353bcc0 (Secondary); nvd@nist.gov (Primary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-08-19T19:22:24.100
+CVE-2021-3156,CWE-193,H11:sudo; H25:sudo,134c704f-9b21-4f2e-91b3-4a467353bcc0 (Secondary); nvd@nist.gov (Primary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-06-17T04:04:45.830
+CVE-2021-34527,,H10:spooler,,no_specific_cwe,No specific CWE identifier in the saved weakness data. Reported values: NVD-CWE-noinfo,NVD-CWE-noinfo,2026-12-06T15:11:34.298231+00:00,2026-08-10T20:15:22.807
+CVE-2021-4034,CWE-125,H09:polkit; H21:polkit,nvd@nist.gov (Primary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-08-15T04:17:57.927
+CVE-2021-4034,CWE-787,H09:polkit; H21:polkit,nvd@nist.gov (Primary); secalert@redhat.com (Secondary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-08-15T04:17:57.927
+CVE-2021-41773,CWE-22,H01:https,nvd@nist.gov (Primary); security@apache.org (Secondary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-06-17T04:08:53.933
+CVE-2021-43798,CWE-22,H27:http,security-advisories@github.com (Secondary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-06-17T04:11:27.540
+CVE-2021-44228,CWE-20,H19:logstash,security@apache.org (Secondary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-08-11T19:33:44.513
+CVE-2021-44228,CWE-400,H19:logstash,security@apache.org (Secondary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-08-11T19:33:44.513
+CVE-2021-44228,CWE-502,H19:logstash,security@apache.org (Secondary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-08-11T19:33:44.513
+CVE-2021-44228,CWE-917,H19:logstash,nvd@nist.gov (Secondary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-08-11T19:33:44.513
+CVE-2022-0847,CWE-665,H18:kernel,nvd@nist.gov (Secondary); secalert@redhat.com (Secondary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-06-17T04:21:21.750
+CVE-2022-22965,CWE-94,H23:http,nvd@nist.gov (Primary); security@vmware.com (Secondary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-06-17T04:29:15.610
+CVE-2022-26134,CWE-917,H15:http,134c704f-9b21-4f2e-91b3-4a467353bcc0 (Secondary); nvd@nist.gov (Primary),cwe_found,Specific CWE reported in the NVD snapshot.,,2026-12-06T15:11:34.298231+00:00,2026-06-17T04:34:44.940
