@@ -5,9 +5,11 @@ import csv
 import json
 import re
 import sys
+import hashlib
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from fetch_data import check_nvd_response
+from fetch_data import check_capec_xml, check_nvd_response
 from loader import Model, ValidationError, load, validate
 
 def collect_vulnerabilities(model):
@@ -125,6 +127,105 @@ def write_cwe_table(path, rows):
         writer.writeheader()
         writer.writerows(rows)
 
+def load_capec_index(path):
+    """Index the explicit CWE references in non-deprecated CAPEC patterns."""
+    content = path.read_bytes()
+    metadata = json.loads(
+        path.with_suffix(".metadata.json").read_text(encoding="utf-8")
+    )
+
+    if hashlib.sha256(content).hexdigest() != metadata["sha256"]:
+        raise ValueError("The CAPEC file does not match its saved checksum.")
+
+    if metadata["version"] != "3.9":
+        raise ValueError("Expected CAPEC version 3.9.")
+
+    _, patterns = check_capec_xml(content, "3.9")
+    namespace = {"c": "http://capec.mitre.org/capec-3"}
+    index = {}
+
+    for pattern in patterns:
+        if pattern.get("Status") == "Deprecated":
+            continue
+
+        entry = {
+            "capec": f"CAPEC-{pattern.attrib['ID']}",
+            "capec_name": pattern.attrib["Name"],
+            "capec_status": pattern.get("Status", ""),
+        }
+
+        weaknesses = pattern.findall(
+            "c:Related_Weaknesses/c:Related_Weakness", namespace
+        )
+
+        # Use the catalogue's direct references, without guessing extra links.
+        cwes = {f"CWE-{item.attrib['CWE_ID']}" for item in weaknesses}
+
+        for cwe in sorted(cwes):
+            index.setdefault(cwe, []).append(entry)
+
+    return index, metadata
+
+
+def build_capec_table(cwe_rows, index, metadata):
+    rows = []
+
+    for cwe_row in cwe_rows:
+        base = {
+            **cwe_row,
+            "capec": "",
+            "capec_name": "",
+            "capec_status": "",
+            "capec_version": metadata["version"],
+            "capec_source": metadata["source_url"],
+        }
+
+        if cwe_row["status"] != "cwe_found":
+            # Keep the CVE and its explanation when the first link is missing.
+            rows.append(base)
+            continue
+
+        matches = index.get(cwe_row["cwe"], [])
+
+        if not matches:
+            rows.append({
+                **base,
+                "status": "no_capec_reference",
+                "reason": (
+                    "No direct reference to this CWE "
+                    "in non-deprecated CAPEC patterns."
+                ),
+            })
+            continue
+
+        for match in matches:
+            rows.append({
+                **base,
+                **match,
+                "status": "capec_candidate",
+                "reason": (
+                    "Explicit CAPEC Related_Weakness reference; "
+                    "applicability requires review."
+                ),
+            })
+
+    return rows
+
+
+def write_capec_table(path, rows):
+    fields = [
+        "cve", "cwe", "capec", "capec_name", "capec_status", "locations",
+        "weakness_sources", "status", "reason", "other_reported_values",
+        "snapshot_date", "nvd_last_modified", "capec_version", "capec_source",
+    ]
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    with path.open("w", newline="", encoding="utf-8-sig") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", help="Path to network.json")
@@ -190,7 +291,35 @@ def main():
     print(f"CSV rows: {len(rows)}")
     print(f"Saved to: {output}")
     print("This is first-hop coverage, not complete ATT&CK mapping coverage.")
+    try:
+        capec_index, capec_metadata = load_capec_index(
+            Path("data/capec/capec_v3.9.xml")
+        )
 
+        capec_rows = build_capec_table(rows, capec_index, capec_metadata)
+        capec_output = Path("output/cwe_capec_mapping.csv")
+        write_capec_table(capec_output, capec_rows)
+
+    except (OSError, ValueError, KeyError, ET.ParseError) as exc:
+        print(f"CAPEC mapping error: {exc}", file=sys.stderr)
+        return 1
+
+    with_capec = {
+        row["cve"] for row in capec_rows
+        if row["status"] == "capec_candidate"
+    }
+
+    capec_coverage = 100 * len(with_capec) / total if total else 0.0
+
+    print("\nCVE -> CWE -> CAPEC results:")
+    print(
+        f"CVEs with a CAPEC candidate: "
+        f"{len(with_capec)}/{total} ({capec_coverage:.2f}%)"
+    )
+    print(f"CVEs without a CAPEC candidate: {total - len(with_capec)}")
+    print(f"CSV rows: {len(capec_rows)}")
+    print(f"Saved to: {capec_output}")
+    print("Catalogue links are candidates, not proof of feasible attacks.")
     return 0
 
 
