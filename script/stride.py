@@ -1,7 +1,8 @@
-"""Prepare the network elements that will be analysed with STRIDE.
+"""Prepare STRIDE threat candidates from the network model.
 
-This first version identifies the elements and prints a summary.
-Threat generation will be added in the next development step.
+The script identifies model elements and applies the STRIDE
+element-type rules. Network-specific feasibility checks are
+not yet implemented.
 """
 
 import argparse
@@ -12,6 +13,24 @@ from collections import Counter
 # the network configuration in the same way.
 from loader import load, validate, Model, ValidationError
 
+# Categories considered for each element type.
+# This is an applicability check, not proof that an attack is feasible.
+APPLICABILITY = {
+    "process": ("S", "T", "R", "I", "D", "E"),
+    "data_store": ("T", "R", "I", "D"),
+    "external_entity": ("S", "R"),
+    "data_flow": ("T", "I", "D"),
+}
+
+# Each STRIDE category is linked to the security property it violates.
+STRIDE = {
+    "S": ("Spoofing", "Authentication"),
+    "T": ("Tampering", "Integrity"),
+    "R": ("Repudiation", "Non-repudiation"),
+    "I": ("Information disclosure", "Confidentiality"),
+    "D": ("Denial of service", "Availability"),
+    "E": ("Elevation of privilege", "Authorization"),
+}
 
 def enumerate_elements(model):
     """Collect the four types of elements used in our threat model."""
@@ -78,6 +97,24 @@ def enumerate_elements(model):
 
     return elements
 
+def build_candidates(elements):
+    """Associate each element with its applicable STRIDE categories."""
+    candidates = []
+
+    for element in elements:
+        # Consider only the categories allowed for this element type.
+        for letter in APPLICABILITY[element["kind"]]:
+            category, security_property = STRIDE[letter]
+
+            candidates.append({
+                "id": f"TH{len(candidates) + 1:03d}",
+                "element": element["id"],
+                "element_type": element["kind"],
+                "stride": category,
+                "violated_property": security_property,
+            })
+
+    return candidates
 
 def main():
     # The input path is supplied when running the script, for example:
@@ -115,6 +152,20 @@ def main():
         print(f"  {kind}: {counts[kind]}")
 
     print(f"Total: {len(elements)}")
+
+    # Generate candidates and show their distribution by STRIDE category.
+    candidates = build_candidates(elements)
+    threat_counts = Counter(
+        candidate["stride"] for candidate in candidates
+    )
+
+    print("\nSTRIDE candidates:")
+    for category, _ in STRIDE.values():
+        print(f"  {category}: {threat_counts[category]}")
+
+    print(f"Total candidates: {len(candidates)}")
+    print("These candidates still require a feasibility assessment.")
+
     return 0
 
 
