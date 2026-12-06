@@ -7,9 +7,10 @@ import re
 import sys
 import hashlib
 import xml.etree.ElementTree as ET
+import gzip
 from pathlib import Path
 
-from fetch_data import check_capec_xml, check_nvd_response
+from fetch_data import check_attack_bundle, check_capec_xml, check_nvd_response
 from loader import Model, ValidationError, load, validate
 
 def collect_vulnerabilities(model):
@@ -226,6 +227,204 @@ def write_capec_table(path, rows):
         writer.writeheader()
         writer.writerows(rows)
 
+def load_attack_index(path):
+    """Read the pinned bundle and index techniques and active tactics."""
+    metadata = json.loads(
+        path.with_name("enterprise-attack-20.1.metadata.json").read_text(
+            encoding="utf-8"
+        )
+    )
+
+    compressed = path.read_bytes()
+    if hashlib.sha256(compressed).hexdigest() != metadata["compressed_sha256"]:
+        raise ValueError("The compressed ATT&CK file has changed.")
+
+    content = gzip.decompress(compressed)
+    if hashlib.sha256(content).hexdigest() != metadata["sha256"]:
+        raise ValueError("The ATT&CK JSON does not match its saved checksum.")
+
+    if metadata["version"] != "20.1":
+        raise ValueError("Expected ATT&CK version 20.1.")
+
+    bundle = json.loads(content)
+    check_attack_bundle(bundle, "20.1")
+    techniques, tactics = {}, {}
+
+    for obj in bundle["objects"]:
+        if obj.get("type") not in ("attack-pattern", "x-mitre-tactic"):
+            continue
+
+        for ref in obj.get("external_references", []):
+            if ref.get("source_name") != "mitre-attack":
+                continue
+            if not ref.get("external_id"):
+                continue
+
+            identifier = ref["external_id"]
+
+            if obj["type"] == "attack-pattern":
+                # Keep inactive entries so rejected references can be explained.
+                techniques[identifier] = obj
+
+            elif not obj.get("revoked", False) and not obj.get(
+                "x_mitre_deprecated", False
+            ):
+                tactics[obj["x_mitre_shortname"]] = {
+                    "tactic_id": identifier,
+                    "tactic": obj["name"],
+                }
+
+    return techniques, tactics, metadata
+
+
+def load_capec_attack_links(path):
+    """Read ATT&CK references from CAPEC's own taxonomy mappings."""
+    _, patterns = check_capec_xml(path.read_bytes(), "3.9")
+    ns = {"c": "http://capec.mitre.org/capec-3"}
+    links = {}
+
+    for pattern in patterns:
+        if pattern.get("Status") == "Deprecated":
+            continue
+
+        references = set()
+
+        for mapping in pattern.findall(
+            "c:Taxonomy_Mappings/c:Taxonomy_Mapping", ns
+        ):
+            if mapping.get("Taxonomy_Name") != "ATTACK":
+                continue
+
+            raw_id = mapping.findtext(
+                "c:Entry_ID", default="", namespaces=ns
+            ).strip()
+
+            # CAPEC may omit the T prefix used by ATT&CK technique identifiers.
+            match = re.fullmatch(r"T?(\d{4}(?:\.\d{3})?)", raw_id)
+
+            if not match:
+                raise ValueError(
+                    f"Invalid ATT&CK reference in CAPEC: {raw_id!r}"
+                )
+
+            references.add("T" + match.group(1))
+
+        links[f"CAPEC-{pattern.attrib['ID']}"] = sorted(references)
+
+    return links
+
+def build_attack_table(capec_rows, links, techniques, tactics, metadata):
+    rows = []
+
+    for capec_row in capec_rows:
+        base = {
+            **capec_row,
+            "attack_technique": "",
+            "attack_name": "",
+            "tactic_id": "",
+            "tactic": "",
+            "attack_version": metadata["version"],
+            "attack_source": metadata["source_url"],
+        }
+
+        if capec_row["status"] != "capec_candidate":
+            rows.append(base)
+            continue
+
+        references = links.get(capec_row["capec"], [])
+
+        if not references:
+            rows.append({
+                **base,
+                "status": "no_attack_reference",
+                "reason": "CAPEC provides no direct ATT&CK reference.",
+            })
+            continue
+
+        for identifier in references:
+            technique = techniques.get(identifier)
+            entry = {**base, "attack_technique": identifier}
+
+            if technique is not None:
+                entry["attack_name"] = technique.get("name", "")
+
+            problem = None
+
+            if technique is None:
+                problem = (
+                    "technique_not_found",
+                    "Reference absent from the pinned Enterprise bundle.",
+                )
+            elif technique.get("revoked", False):
+                problem = (
+                    "technique_revoked",
+                    "Referenced technique is revoked; no replacement assumed.",
+                )
+            elif technique.get("x_mitre_deprecated", False):
+                problem = (
+                    "technique_deprecated",
+                    "Referenced technique is deprecated.",
+                )
+
+            if problem:
+                rows.append({
+                    **entry,
+                    "status": problem[0],
+                    "reason": problem[1],
+                })
+                continue
+
+            phases = sorted({
+                phase["phase_name"]
+                for phase in technique.get("kill_chain_phases", [])
+                if phase.get("kill_chain_name") == "mitre-attack"
+                and phase.get("phase_name")
+            })
+
+            if not phases:
+                rows.append({
+                    **entry,
+                    "status": "no_tactic",
+                    "reason": "No MITRE ATT&CK tactic recorded for this technique.",
+                })
+                continue
+
+            for phase in phases:
+                if phase not in tactics:
+                    rows.append({
+                        **entry,
+                        "status": "tactic_not_found",
+                        "reason": f"No active tactic matches phase: {phase}",
+                    })
+                else:
+                    rows.append({
+                        **entry,
+                        **tactics[phase],
+                        "status": "mapped_candidate",
+                        "reason": (
+                            "Complete catalogue chain; applicability "
+                            "to this CVE/network requires review."
+                        ),
+                    })
+
+    return rows
+
+def write_attack_table(path, rows):
+    fields = [
+        "cve", "cwe", "capec", "capec_name", "capec_status",
+        "attack_technique", "attack_name", "tactic_id", "tactic", "locations",
+        "weakness_sources", "status", "reason", "other_reported_values",
+        "snapshot_date", "nvd_last_modified", "capec_version", "capec_source",
+        "attack_version", "attack_source",
+    ]
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    with path.open("w", newline="", encoding="utf-8-sig") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", help="Path to network.json")
@@ -320,6 +519,43 @@ def main():
     print(f"CSV rows: {len(capec_rows)}")
     print(f"Saved to: {capec_output}")
     print("Catalogue links are candidates, not proof of feasible attacks.")
+    try:
+        techniques, tactics, attack_metadata = load_attack_index(
+            Path("data/attack/enterprise-attack-20.1.json.gz")
+        )
+
+        attack_links = load_capec_attack_links(
+            Path("data/capec/capec_v3.9.xml")
+        )
+
+        attack_rows = build_attack_table(
+            capec_rows, attack_links, techniques, tactics, attack_metadata
+        )
+
+        attack_output = Path("output/attack_mapping.csv")
+        write_attack_table(attack_output, attack_rows)
+
+    except (OSError, EOFError, ValueError, KeyError, ET.ParseError) as exc:
+        print(f"ATT&CK mapping error: {exc}", file=sys.stderr)
+        return 1
+
+    mapped_cves = {
+        row["cve"] for row in attack_rows
+        if row["status"] == "mapped_candidate"
+    }
+
+    unmapped_cves = sorted(set(vulnerabilities) - mapped_cves)
+    full_coverage = 100 * len(mapped_cves) / total if total else 0.0
+
+    print("\nComplete catalogue-chain results:")
+    print(
+        f"CVEs with a complete candidate chain: "
+        f"{len(mapped_cves)}/{total} ({full_coverage:.2f}%)"
+    )
+    print(f"CVEs without a complete chain: {len(unmapped_cves)}")
+    print(f"Unmapped CVEs: {', '.join(unmapped_cves) or 'none'}")
+    print(f"CSV rows: {len(attack_rows)}")
+    print(f"Saved to: {attack_output}")
     return 0
 
 
