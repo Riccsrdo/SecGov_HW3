@@ -409,13 +409,67 @@ def build_attack_table(capec_rows, links, techniques, tactics, metadata):
 
     return rows
 
+def apply_stride_tags(rows, path):
+    """Apply explicit project rules; leave unfamiliar techniques for review."""
+    document = json.loads(path.read_text(encoding="utf-8"))
+    rules = document["rules"]
+    allowed = {"S", "T", "R", "I", "D", "E"}
+
+    for identifier, rule in rules.items():
+        tags = rule.get("tags")
+
+        if not isinstance(tags, list) or not tags:
+            raise ValueError(f"Missing STRIDE tags for {identifier}.")
+
+        if any(tag not in allowed for tag in tags):
+            raise ValueError(f"Invalid STRIDE tag for {identifier}.")
+
+        if not rule.get("reason", "").strip():
+            raise ValueError(f"Missing STRIDE rationale for {identifier}.")
+
+    tagged_rows = []
+
+    for row in rows:
+        tagged = {
+            **row,
+            "stride_tags": "",
+            "stride_rationale": "",
+            "stride_rule_version": document["version"],
+            "stride_status": "not_applicable",
+        }
+
+        if row["status"] == "mapped_candidate":
+            if row["attack_version"] != document["attack_version"]:
+                raise ValueError(
+                    "STRIDE rules were written for a different ATT&CK version."
+                )
+
+            rule = rules.get(row["attack_technique"])
+
+            if rule is None:
+                tagged["stride_status"] = "review_required"
+                tagged["stride_rationale"] = (
+                    "No explicit rule for this technique."
+                )
+            else:
+                tagged["stride_status"] = "tagged"
+                tagged["stride_tags"] = "; ".join(
+                    dict.fromkeys(rule["tags"])
+                )
+                tagged["stride_rationale"] = rule["reason"]
+
+        tagged_rows.append(tagged)
+
+    return tagged_rows
+
 def write_attack_table(path, rows):
     fields = [
         "cve", "cwe", "capec", "capec_name", "capec_status",
         "attack_technique", "attack_name", "tactic_id", "tactic", "locations",
         "weakness_sources", "status", "reason", "other_reported_values",
         "snapshot_date", "nvd_last_modified", "capec_version", "capec_source",
-        "attack_version", "attack_source",
+        "attack_version", "attack_source", 
+	"stride_tags", "stride_rationale", "stride_rule_version", "stride_status",
     ]
 
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -532,6 +586,10 @@ def main():
             capec_rows, attack_links, techniques, tactics, attack_metadata
         )
 
+        attack_rows = apply_stride_tags(
+            attack_rows, Path("data/stride/technique_stride_rules.json")
+        )
+
         attack_output = Path("output/attack_mapping.csv")
         write_attack_table(attack_output, attack_rows)
 
@@ -556,6 +614,22 @@ def main():
     print(f"Unmapped CVEs: {', '.join(unmapped_cves) or 'none'}")
     print(f"CSV rows: {len(attack_rows)}")
     print(f"Saved to: {attack_output}")
+    tagged_techniques = {
+        row["attack_technique"] for row in attack_rows
+        if row["stride_status"] == "tagged"
+    }
+
+    review_techniques = {
+        row["attack_technique"] for row in attack_rows
+        if row["stride_status"] == "review_required"
+    }
+
+    print(
+        f"Distinct techniques with STRIDE tags: {len(tagged_techniques)}"
+    )
+    print(
+        f"Techniques requiring STRIDE review: {len(review_techniques)}"
+    )
     return 0
 
 

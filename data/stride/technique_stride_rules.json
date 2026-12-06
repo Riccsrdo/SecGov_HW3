@@ -1,0 +1,79 @@
+{
+  "version": "1.0",
+  "attack_version": "20.1",
+  "policy": "Project-specific STRIDE interpretation of ATT&CK technique effects, not an official MITRE crosswalk. Conditional integrity or privilege effects are stated explicitly. Tags do not validate CVE/network applicability. Concealment alone is not treated as Repudiation.",
+  "rules": {
+    "T1027": {
+      "tags": ["T"],
+      "reason": "Conditional integrity interpretation: tampering when obfuscation alters a trusted artifact or content processed by a victim. Obfuscating an attacker's own file alone does not establish an integrity violation."
+    },
+    "T1027.006": {
+      "tags": ["T"],
+      "reason": "Conditional integrity interpretation: malicious payload content is concealed in HTML consumed as benign. This tag requires manipulation of content across a trust boundary; delivery alone does not prove compromise."
+    },
+    "T1027.009": {
+      "tags": ["T"],
+      "reason": "Tampering when a malicious payload is embedded into an otherwise trusted file, changing its content or behaviour."
+    },
+    "T1036.001": {
+      "tags": ["S"],
+      "reason": "Copied or misleading signature information impersonates the apparent identity or legitimacy of a software publisher; it does not create a valid signature."
+    },
+    "T1040": {
+      "tags": ["I"],
+      "reason": "Unauthorised capture of network traffic exposes information or authentication material."
+    },
+    "T1134": {
+      "tags": ["S", "E"],
+      "reason": "Token manipulation can impersonate another security identity; elevation applies when the acquired token grants higher privileges."
+    },
+    "T1185": {
+      "tags": ["S", "T", "I"],
+      "reason": "Browser session hijacking can impersonate a user, modify session content, or intercept protected information. These are possible effects, not effects guaranteed in every variant."
+    },
+    "T1499": {
+      "tags": ["D"],
+      "reason": "Resource exhaustion or crashes reduce the availability of an endpoint or its services."
+    },
+    "T1505.003": {
+      "tags": ["T"],
+      "reason": "Installing a web shell introduces unauthorised server-side code. Persistence or code execution alone does not prove privilege escalation."
+    },
+    "T1539": {
+      "tags": ["I"],
+      "reason": "Stealing a session cookie discloses authentication material. Subsequent use to impersonate the user is a separate action."
+    },
+    "T1548": {
+      "tags": ["E"],
+      "reason": "Bypassing an elevation-control mechanism grants permissions above the attacker's starting level."
+    },
+    "T1550.001": {
+      "tags": ["S"],
+      "reason": "Using a stolen application access token lets the attacker act as the authorised token holder."
+    },
+    "T1553.002": {
+      "tags": ["S"],
+      "reason": "Conditional authenticity interpretation: signing is abused to make malicious code appear to originate from a trusted publisher. A valid signature alone does not make code benign."
+    },
+    "T1557": {
+      "tags": ["T", "I"],
+      "reason": "An adversary-in-the-middle position can enable unauthorised modification or observation of communications; each effect depends on protocol and protection conditions."
+    },
+    "T1563": {
+      "tags": ["S"],
+      "reason": "Hijacking an existing remote-service session lets the attacker act under the legitimate session user's identity."
+    },
+    "T1564.009": {
+      "tags": ["T"],
+      "reason": "Tampering when resource-fork content in a trusted file is modified to carry hidden malicious code; hiding an attacker-owned file alone is insufficient."
+    },
+    "T1574.006": {
+      "tags": ["T", "E"],
+      "reason": "Manipulating dynamic-linker inputs changes the code a process loads. Elevation applies only if the resulting execution gains higher privileges."
+    },
+    "T1574.007": {
+      "tags": ["T", "E"],
+      "reason": "Manipulating PATH lookup or planting a replacement executable changes program resolution. Elevation applies only when execution gains higher privileges."
+    }
+  }
+}
