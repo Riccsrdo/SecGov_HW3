@@ -1,0 +1,10 @@
+{
+  "source_url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-20.1.json",
+  "retrieved_at_utc": "2026-12-06T16:10:00.853990+00:00",
+  "version": "20.1",
+  "format": "STIX 2.1 JSON, gzip-compressed",
+  "sha256": "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5",
+  "compressed_sha256": "bf9b40a2ea0eaa605d0092ebbe6b23ccc7f2cee4e1bf246e363a44c865386ed6",
+  "active_techniques_including_subtechniques": 706,
+  "active_tactics": 15
+}

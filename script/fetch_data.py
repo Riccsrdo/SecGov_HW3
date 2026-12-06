@@ -5,6 +5,7 @@ import json
 import sys
 import hashlib
 import xml.etree.ElementTree as ET
+import gzip
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
@@ -164,6 +165,123 @@ def download_capec(destination):
     print(f"XML: {destination}")
     print(f"Metadata: {metadata_path}")
 
+def check_attack_bundle(payload, expected_version):
+    """Check the Enterprise collection version and the objects we need."""
+    if not isinstance(payload, dict) or payload.get("type") != "bundle":
+        raise ValueError("The downloaded file is not a STIX bundle.")
+
+    objects = payload.get("objects")
+
+    if not isinstance(objects, list) or not all(isinstance(o, dict) for o in objects):
+        raise ValueError("The ATT&CK bundle has an invalid objects list.")
+
+    collections = [
+        o for o in objects
+        if o.get("type") == "x-mitre-collection"
+    ]
+
+    if len(collections) != 1:
+        raise ValueError("Expected one ATT&CK collection.")
+
+    collection = collections[0]
+
+    if collection.get("name") != "Enterprise ATT&CK":
+        raise ValueError("Expected the Enterprise ATT&CK collection.")
+
+    if collection.get("x_mitre_version") != expected_version:
+        raise ValueError("Unexpected ATT&CK release version.")
+
+    active = [
+        o for o in objects
+        if not o.get("revoked", False)
+        and not o.get("x_mitre_deprecated", False)
+    ]
+
+    techniques = sum(o.get("type") == "attack-pattern" for o in active)
+    tactics = sum(o.get("type") == "x-mitre-tactic" for o in active)
+
+    if not techniques or not tactics:
+        raise ValueError("The bundle is missing active techniques or tactics.")
+
+    return techniques, tactics
+
+
+def download_attack(destination):
+    version = "20.1"
+
+    url = (
+        "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/"
+        f"master/enterprise-attack/enterprise-attack-{version}.json"
+    )
+
+    metadata_path = destination.with_name(
+        f"enterprise-attack-{version}.metadata.json"
+    )
+
+    if destination.exists() or metadata_path.exists():
+        if not (destination.exists() and metadata_path.exists()):
+            raise ValueError("Incomplete ATT&CK snapshot: data or metadata missing.")
+
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        compressed = destination.read_bytes()
+
+        if hashlib.sha256(compressed).hexdigest() != metadata["compressed_sha256"]:
+            raise ValueError("The compressed ATT&CK file has changed.")
+
+        content = gzip.decompress(compressed)
+
+        if hashlib.sha256(content).hexdigest() != metadata["sha256"]:
+            raise ValueError("The ATT&CK JSON does not match its saved checksum.")
+
+        if metadata["version"] != version:
+            raise ValueError("Unexpected ATT&CK version in metadata.")
+
+        check_attack_bundle(json.loads(content), version)
+
+        print(f"Using saved ATT&CK Enterprise {version} bundle: {destination}")
+        return
+
+    print(f"Downloading ATT&CK Enterprise {version}...", flush=True)
+
+    request = Request(url, headers={"User-Agent": "SecGov-HW3/1.0"})
+    with urlopen(request, timeout=60) as response:
+        content = response.read()
+
+    techniques, tactics = check_attack_bundle(json.loads(content), version)
+
+    # Preserve the complete JSON while making it easier to upload to GitHub.
+    compressed = gzip.compress(content, compresslevel=6, mtime=0)
+
+    metadata = {
+        "source_url": url,
+        "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+        "version": version,
+        "format": "STIX 2.1 JSON, gzip-compressed",
+        "sha256": hashlib.sha256(content).hexdigest(),
+        "compressed_sha256": hashlib.sha256(compressed).hexdigest(),
+        "active_techniques_including_subtechniques": techniques,
+        "active_tactics": tactics,
+    }
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+
+    data_temp = destination.with_suffix(".tmp")
+    metadata_temp = metadata_path.with_suffix(".tmp")
+
+    data_temp.write_bytes(compressed)
+    metadata_temp.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+
+    data_temp.replace(destination)
+    metadata_temp.replace(metadata_path)
+
+    print(
+        f"Saved ATT&CK {version}: {techniques} active techniques/sub-techniques, "
+        f"{tactics} active tactics."
+    )
+    print(f"Compressed size: {len(compressed) / 1_000_000:.2f} MB")
+    print(f"Bundle: {destination}")
+    print(f"Metadata: {metadata_path}")
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", help="Path to network.json")
@@ -179,6 +297,7 @@ def main():
 
         download_nvd(cves, Path("data/nvd/nvd_snapshot.json"))
         download_capec(Path("data/capec/capec_v3.9.xml"))
+        download_attack(Path("data/attack/enterprise-attack-20.1.json.gz"))
 
     except (ValidationError, OSError, ValueError, KeyError, ET.ParseError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
