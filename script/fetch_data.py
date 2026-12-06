@@ -3,6 +3,8 @@
 import argparse
 import json
 import sys
+import hashlib
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
@@ -81,6 +83,86 @@ def download_nvd(cves, destination):
 
     print(f"Saved {len(cves)} CVE records to {destination}")
 
+def check_capec_xml(content, expected_version):
+    """Check that the download is the CAPEC catalogue we requested."""
+    root = ET.fromstring(content)
+    namespace = "{http://capec.mitre.org/capec-3}"
+
+    if root.tag != namespace + "Attack_Pattern_Catalog":
+        raise ValueError("The downloaded file is not a CAPEC catalogue.")
+
+    if root.get("Version") != expected_version:
+        raise ValueError("Unexpected CAPEC version in the downloaded file.")
+
+    patterns = root.findall(
+        f"{namespace}Attack_Patterns/{namespace}Attack_Pattern"
+    )
+
+    if not patterns:
+        raise ValueError("The CAPEC catalogue contains no attack patterns.")
+
+    return root, patterns
+
+
+def download_capec(destination):
+    version = "3.9"
+    url = f"https://capec.mitre.org/data/xml/capec_v{version}.xml"
+    metadata_path = destination.with_suffix(".metadata.json")
+
+    if destination.exists() or metadata_path.exists():
+        if not (destination.exists() and metadata_path.exists()):
+            raise ValueError("Incomplete CAPEC snapshot: XML or metadata missing.")
+
+        content = destination.read_bytes()
+        check_capec_xml(content, version)
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+
+        # Check that the local XML still matches the recorded download.
+        if hashlib.sha256(content).hexdigest() != metadata["sha256"]:
+            raise ValueError("The CAPEC file does not match its saved checksum.")
+
+        if metadata["version"] != version:
+            raise ValueError("The CAPEC metadata records a different version.")
+
+        print(f"Using saved CAPEC {version} catalogue: {destination}")
+        return
+
+    print(f"Downloading CAPEC {version}...", flush=True)
+
+    request = Request(url, headers={"User-Agent": "SecGov-HW3/1.0"})
+    with urlopen(request, timeout=60) as response:
+        content = response.read()
+
+    root, patterns = check_capec_xml(content, version)
+    active_count = sum(p.get("Status") != "Deprecated" for p in patterns)
+
+    metadata = {
+        "source_url": url,
+        "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+        "version": root.get("Version"),
+        "catalogue_date": root.get("Date"),
+        "sha256": hashlib.sha256(content).hexdigest(),
+        "total_patterns": len(patterns),
+        "non_deprecated_patterns": active_count,
+    }
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+
+    xml_temp = destination.with_suffix(".tmp")
+    metadata_temp = metadata_path.with_suffix(".tmp")
+
+    xml_temp.write_bytes(content)
+    metadata_temp.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+
+    xml_temp.replace(destination)
+    metadata_temp.replace(metadata_path)
+
+    print(
+        f"Saved CAPEC {version}: {len(patterns)} patterns "
+        f"({active_count} non-deprecated)."
+    )
+    print(f"XML: {destination}")
+    print(f"Metadata: {metadata_path}")
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -96,8 +178,9 @@ def main():
             raise ValueError("The model contains no CVEs to download.")
 
         download_nvd(cves, Path("data/nvd/nvd_snapshot.json"))
+        download_capec(Path("data/capec/capec_v3.9.xml"))
 
-    except (ValidationError, OSError, ValueError, KeyError) as exc:
+    except (ValidationError, OSError, ValueError, KeyError, ET.ParseError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 

@@ -1,0 +1,9 @@
+{
+  "source_url": "https://capec.mitre.org/data/xml/capec_v3.9.xml",
+  "retrieved_at_utc": "2026-12-06T15:39:22.985961+00:00",
+  "version": "3.9",
+  "catalogue_date": "2023-01-24",
+  "sha256": "70279a2dff0cb0ad79e546adb07828335a704ad5210e047e09e986172fc9e34d",
+  "total_patterns": 615,
+  "non_deprecated_patterns": 559
+}
