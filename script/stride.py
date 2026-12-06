@@ -6,8 +6,10 @@ Threat-specific feasibility assessment is not yet implemented.
 """
 
 import argparse
+import csv
 import sys
 from collections import Counter, deque
+from pathlib import Path
 
 # Reuse Riccardo's loader so that all scripts read and validate
 # the network configuration in the same way.
@@ -545,6 +547,19 @@ def assess_candidates(model, elements, candidates, contexts):
 
     return accepted, review
 
+def write_csv(path, rows, fields):
+    """Save rows as CSV, creating the destination folder if necessary."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    # UTF-8 with BOM helps Excel recognise the file encoding.
+    # newline="" lets the CSV module handle line endings correctly.
+    with path.open("w", newline="", encoding="utf-8-sig") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+
+        writer.writeheader()
+        writer.writerows(rows)
+
 def main():
     # The input path is supplied when running the script, for example:
     # python script/stride.py network.json
@@ -552,6 +567,19 @@ def main():
         description="Enumerate model elements for STRIDE analysis."
     )
     parser.add_argument("input", help="Path to network.json")
+
+    parser.add_argument(
+        "--out",
+        default="output/threat_table.csv",
+        help="Destination of the conditional threat table",
+    )
+
+    parser.add_argument(
+        "--review",
+        default="output/threat_review.csv",
+        help="Destination of the complete candidate review",
+    )
+
     args = parser.parse_args()
 
     # Load the file and apply the existing loader's validation rules.
@@ -647,6 +675,52 @@ def main():
         model, elements, candidates, contexts
     )
 
+    try:
+        input_path = Path(args.input).resolve()
+        threat_path = Path(args.out).resolve()
+        review_path = Path(args.review).resolve()
+
+        # Prevent accidental replacement of the input or one output
+        # with the other if custom paths are supplied.
+        if threat_path == review_path:
+            raise ValueError(
+                "The threat table and candidate review need different paths."
+            )
+
+        if input_path in {threat_path, review_path}:
+            raise ValueError(
+                "An output file must not overwrite the input model."
+            )
+
+        write_csv(
+            threat_path,
+            threats,
+            [
+                "id",
+                "element",
+                "stride",
+                "violated_property",
+                "description",
+                "trust_boundary_crossed",
+            ],
+        )
+
+        write_csv(
+            review_path,
+            review,
+            [
+                "id",
+                "element",
+                "stride",
+                "status",
+                "reason",
+            ],
+        )
+
+    except (OSError, ValueError) as error:
+        print(f"EXPORT FAILED: {error}", file=sys.stderr)
+        return 1
+
     statuses = Counter(row["status"] for row in review)
 
     print("\nThreat assessment:")
@@ -660,6 +734,8 @@ def main():
         f"{statuses['model_conflict']}"
     )
     print(f"Total candidates reviewed: {len(review)}")
+    print(f"Threat table saved to: {args.out}")
+    print(f"Candidate review saved to: {args.review}")
 
     # Show one complete example before adding CSV export.
     if threats:
