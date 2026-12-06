@@ -1,17 +1,17 @@
-"""Prepare STRIDE threat candidates from the network model.
+"""Prepare STRIDE candidates and their network context.
 
-The script identifies model elements and applies the STRIDE
-element-type rules. Network-specific feasibility checks are
-not yet implemented.
+The script identifies model elements, applies STRIDE applicability
+rules and examines service connectivity for each attacker scenario.
+Threat-specific feasibility assessment is not yet implemented.
 """
 
 import argparse
 import sys
-from collections import Counter
+from collections import Counter, deque
 
 # Reuse Riccardo's loader so that all scripts read and validate
 # the network configuration in the same way.
-from loader import load, validate, Model, ValidationError
+from loader import load, validate, Model, ValidationError, reachability
 
 # Categories considered for each element type.
 # This is an applicability check, not proof that an attack is feasible.
@@ -116,6 +116,64 @@ def build_candidates(elements):
 
     return candidates
 
+def network_context(model):
+    """Describe service connectivity from each attacker starting point."""
+    reach = reachability(model)
+    service_links = {}
+
+    # A firewall opening is useful only if the destination actually
+    # runs a service on that port. Port 0 represents local components,
+    # such as the kernel, not remotely accessible network services.
+    for source, targets in reach.items():
+        service_links[source] = {}
+
+        for target, allowed_ports in targets.items():
+            services = [
+                service["name"]
+                for service in model.hosts[target]["services"]
+                if service["port"] > 0
+                and service["port"] in allowed_ports
+            ]
+
+            if services:
+                service_links[source][target] = sorted(set(services))
+
+    contexts = {}
+
+    # Evaluate each starting point separately. The external attacker
+    # and the attacker already on H10 do not have the same access.
+    for scenario in model.data.get("attacker_scenarios", []):
+        if scenario.get("entry_host") in model.hosts:
+            origin = scenario["entry_host"]
+        elif scenario.get("entry_zone") == "internet":
+            origin = "ATTACKER"
+        else:
+            raise ValidationError(
+                f"Unsupported starting point: {scenario['id']}"
+            )
+
+        # Explore permitted service links.
+        # This gives potential network routes, not verified exploit paths:
+        # continuing from an intermediate host would require control of it.
+        visited = {origin}
+        pending = deque([origin])
+
+        while pending:
+            source = pending.popleft()
+
+            for target in service_links.get(source, {}):
+                if target not in visited:
+                    visited.add(target)
+                    pending.append(target)
+
+        contexts[scenario["id"]] = {
+            "origin": origin,
+            "direct": service_links.get(origin, {}),
+            "potential": sorted(visited.intersection(model.hosts)),
+        }
+
+    return contexts
+
 def main():
     # The input path is supplied when running the script, for example:
     # python script/stride.py network.json
@@ -165,6 +223,30 @@ def main():
 
     print(f"Total candidates: {len(candidates)}")
     print("These candidates still require a feasibility assessment.")
+
+    try:
+        contexts = network_context(model)
+    except ValidationError as error:
+        print(f"REJECTED: {error}", file=sys.stderr)
+        return 1
+
+    print("\nNetwork context:")
+
+    for scenario_id, context in contexts.items():
+        direct_hosts = ", ".join(sorted(context["direct"])) or "none"
+
+        print(f"{scenario_id} - starting point: {context['origin']}")
+        print(
+            f"  Direct service access ({len(context['direct'])} hosts): "
+            f"{direct_hosts}"
+        )
+        print(
+            "  Hosts on potential network routes "
+            f"(including the starting host, if internal): "
+            f"{len(context['potential'])}"
+        )
+
+    print("Network routes do not prove successful exploitation.")
 
     return 0
 
