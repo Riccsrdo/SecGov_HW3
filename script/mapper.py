@@ -1,6 +1,7 @@
 """Collect the vulnerabilities that will be mapped to attack libraries."""
 
 import argparse
+import console_output as console
 import csv
 import json
 import re
@@ -920,231 +921,113 @@ def write_mapping_review(path, rows):
         writer.writerows(rows)
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Map model vulnerabilities to attack libraries.")
     parser.add_argument("input", help="Path to network.json")
+    parser.add_argument("-v", "--verbose", action="store_true", help="Show inventories and detailed counts")
     args = parser.parse_args()
+    console.title("MAPPER | Attack-library mapping")
+    stage = "Read input model"
 
     try:
-        # Reuse the group's loader so all scripts read the same model.
         data = load(args.input)
         validate(data)
         model = Model(data)
-    except (ValidationError, OSError) as exc:
-        print(f"Error: {exc}", file=sys.stderr)
-        return 1
+        vulnerabilities = collect_vulnerabilities(model)
+        misconfigurations = collect_misconfigurations(model)
+        total = len(vulnerabilities)
 
-    vulnerabilities = collect_vulnerabilities(model)
-    misconfigurations = collect_misconfigurations(model)
-    occurrences = sum(len(items) for items in vulnerabilities.values())
-
-    print(f"Unique CVEs: {len(vulnerabilities)}")
-    print(f"CVE occurrences: {occurrences}")
-    print(f"Misconfigurations without CVEs: {len(misconfigurations)}")
-
-    print("\nCVE inventory:")
-    for cve, locations in sorted(vulnerabilities.items()):
-        location_text = ", ".join(
-            f"{item['host']} ({item['service']})" for item in locations
-        )
-        print(f"  {cve}: {location_text}")
-
-    print("\nMisconfiguration inventory:")
-    for item in misconfigurations:
-        weakness = item["weakness"]
-        print(f"  {weakness['id']}: {item['host']} ({weakness['service']})")
-
-    try:
-        records, snapshot = load_nvd_records(
-            Path("data/nvd/nvd_snapshot.json"), set(vulnerabilities)
-        )
-
-        rows = build_cwe_table(vulnerabilities, records, snapshot)
-        output = Path("output/cwe_mapping.csv")
-        write_cwe_table(output, rows)
-
-    except (OSError, ValueError, KeyError) as exc:
-        print(f"CWE mapping error: {exc}", file=sys.stderr)
-        return 1
-
-    # Count distinct CVEs, not CSV rows: one CVE may have several CWEs.
-    with_cwe = {
-        row["cve"] for row in rows
-        if row["status"] == "cwe_found"
-    }
-
-    total = len(vulnerabilities)
-    coverage = 100 * len(with_cwe) / total if total else 0.0
-
-    print("\nCVE -> CWE results:")
-    print(
-        f"CVEs with a specific CWE: "
-        f"{len(with_cwe)}/{total} ({coverage:.2f}%)"
-    )
-    print(f"CVEs without a specific CWE: {total - len(with_cwe)}")
-    print(f"CSV rows: {len(rows)}")
-    print(f"Saved to: {output}")
-    print("This is first-hop coverage, not complete ATT&CK mapping coverage.")
-    try:
-        capec_index, capec_metadata = load_capec_index(
-            Path("data/capec/capec_v3.9.xml")
-        )
-
-        capec_rows = build_capec_table(rows, capec_index, capec_metadata)
-        capec_output = Path("output/cwe_capec_mapping.csv")
-        write_capec_table(capec_output, capec_rows)
-
-    except (OSError, ValueError, KeyError, ET.ParseError) as exc:
-        print(f"CAPEC mapping error: {exc}", file=sys.stderr)
-        return 1
-
-    with_capec = {
-        row["cve"] for row in capec_rows
-        if row["status"] == "capec_candidate"
-    }
-
-    capec_coverage = 100 * len(with_capec) / total if total else 0.0
-
-    print("\nCVE -> CWE -> CAPEC results:")
-    print(
-        f"CVEs with a CAPEC candidate: "
-        f"{len(with_capec)}/{total} ({capec_coverage:.2f}%)"
-    )
-    print(f"CVEs without a CAPEC candidate: {total - len(with_capec)}")
-    print(f"CSV rows: {len(capec_rows)}")
-    print(f"Saved to: {capec_output}")
-    print("Catalogue links are candidates, not proof of feasible attacks.")
-    try:
+        stage = "Read NVD snapshot"
+        records, snapshot = load_nvd_records(Path("data/nvd/nvd_snapshot.json"), set(vulnerabilities))
+        cwe_rows = build_cwe_table(vulnerabilities, records, snapshot)
+        stage = "Read CAPEC catalogue"
+        capec_index, capec_metadata = load_capec_index(Path("data/capec/capec_v3.9.xml"))
+        capec_rows = build_capec_table(cwe_rows, capec_index, capec_metadata)
+        stage = "Read ATT&CK bundle"
         techniques, tactics, attack_metadata = load_attack_index(
             Path("data/attack/enterprise-attack-20.1.json.gz")
         )
-
-        attack_links = load_capec_attack_links(
-            Path("data/capec/capec_v3.9.xml")
-        )
-
-        attack_rows = build_attack_table(
-            capec_rows, attack_links, techniques, tactics, attack_metadata
-        )
-
-        attack_rows = apply_stride_tags(
-            attack_rows, Path("data/stride/technique_stride_rules.json")
-        )
-
-        attack_output = Path("output/attack_mapping.csv")
-        write_attack_table(attack_output, attack_rows)
-
-    except (OSError, EOFError, ValueError, KeyError, ET.ParseError) as exc:
-        print(f"ATT&CK mapping error: {exc}", file=sys.stderr)
-        return 1
-
-    mapped_cves = {
-        row["cve"] for row in attack_rows
-        if row["status"] == "mapped_candidate"
-    }
-
-    unmapped_cves = sorted(set(vulnerabilities) - mapped_cves)
-    full_coverage = 100 * len(mapped_cves) / total if total else 0.0
-
-    print("\nComplete catalogue-chain results:")
-    print(
-        f"CVEs with a complete candidate chain: "
-        f"{len(mapped_cves)}/{total} ({full_coverage:.2f}%)"
-    )
-    print(f"CVEs without a complete chain: {len(unmapped_cves)}")
-    print(f"Unmapped CVEs: {', '.join(unmapped_cves) or 'none'}")
-    print(f"CSV rows: {len(attack_rows)}")
-    print(f"Saved to: {attack_output}")
-    tagged_techniques = {
-        row["attack_technique"] for row in attack_rows
-        if row["stride_status"] == "tagged"
-    }
-
-    review_techniques = {
-        row["attack_technique"] for row in attack_rows
-        if row["stride_status"] == "review_required"
-    }
-
-    print(
-        f"Distinct techniques with STRIDE tags: {len(tagged_techniques)}"
-    )
-    print(
-        f"Techniques requiring STRIDE review: {len(review_techniques)}"
-    )
-    try:
+        attack_links = load_capec_attack_links(Path("data/capec/capec_v3.9.xml"))
+        attack_rows = build_attack_table(capec_rows, attack_links, techniques, tactics, attack_metadata)
+        stage = "Apply STRIDE rules"
+        attack_rows = apply_stride_tags(attack_rows, Path("data/stride/technique_stride_rules.json"))
         tactic_counts = build_tactic_counts(attack_rows, tactics)
-
-        write_tactic_counts(
-            Path("output/tactic_counts.csv"),
-            tactic_counts,
-        )
-
-        plot_tactic_heatmap(
-            Path("output/tactic_heatmap.png"),
-            tactic_counts,
-            attack_metadata["version"],
-        )
-
-    except (OSError, ValueError, ImportError) as exc:
-        print(f"Heatmap error: {exc}", file=sys.stderr)
-        return 1
-
-    print(f"Tactics included in heatmap: {len(tactic_counts)}")
-    print("Saved to: output/tactic_counts.csv")
-    print("Saved to: output/tactic_heatmap.png")
-
-    try:
+        stage = "Review non-CVE weaknesses and candidate applicability"
         misconfiguration_rows = build_misconfiguration_table(
-            model,
-            Path("data/capec/capec_v3.9.xml"),
-            attack_links,
-            techniques,
-            tactics,
-            attack_metadata,
+            model, Path("data/capec/capec_v3.9.xml"), attack_links,
+            techniques, tactics, attack_metadata,
         )
+        review_rows = build_mapping_review(model, attack_rows, techniques)
 
-        write_misconfiguration_table(
-            Path("output/misconfiguration_mapping.csv"),
-            misconfiguration_rows,
-        )
-
-    except (
-        OSError, ValueError, KeyError, ValidationError, ET.ParseError
-    ) as exc:
-        print(f"Misconfiguration mapping error: {exc}", file=sys.stderr)
+        # All summaries describe the completed run. Detailed evidence stays in CSVs.
+        outputs = [
+            ("output/cwe_mapping.csv", write_cwe_table, cwe_rows),
+            ("output/cwe_capec_mapping.csv", write_capec_table, capec_rows),
+            ("output/attack_mapping.csv", write_attack_table, attack_rows),
+            ("output/tactic_counts.csv", write_tactic_counts, tactic_counts),
+            ("output/misconfiguration_mapping.csv", write_misconfiguration_table, misconfiguration_rows),
+            ("output/mapping_review.csv", write_mapping_review, review_rows),
+        ]
+        for path, writer, rows in outputs:
+            stage = f"Write {path}"
+            writer(Path(path), rows)
+        stage = "Draw heatmap (requires matplotlib)"
+        plot_tactic_heatmap(Path("output/tactic_heatmap.png"), tactic_counts, attack_metadata["version"])
+    except (ValidationError, OSError, EOFError, ValueError, KeyError, ET.ParseError, ImportError) as exc:
+        console.error(stage, exc)
         return 1
 
-    print(f"Non-CVE weaknesses retained: {len(misconfigurations)}")
-    print(f"Non-CVE mapping rows: {len(misconfiguration_rows)}")
-    print("Saved to: output/misconfiguration_mapping.csv")
+    occurrences = sum(len(items) for items in vulnerabilities.values())
+    print(f"Input: {args.input}")
+    print(f"Inventory: {total} unique CVEs | {occurrences} occurrences | {len(misconfigurations)} non-CVE weaknesses")
+    console.section("Catalogue coverage (distinct CVEs)")
+    coverage_rows = []
+    for label, rows, status in [
+        ("CVE -> CWE", cwe_rows, "cwe_found"),
+        ("CVE -> CWE -> CAPEC", capec_rows, "capec_candidate"),
+        ("Complete ATT&CK chain", attack_rows, "mapped_candidate"),
+    ]:
+        count = len({row["cve"] for row in rows if row["status"] == status})
+        percentage = 100 * count / total if total else 0.0
+        coverage_rows.append((label, f"{count}/{total}", f"{percentage:.2f}%"))
+    console.table(("Stage", "CVEs", "Coverage"), coverage_rows)
 
-    try:
-        review_rows = build_mapping_review(
-            model, attack_rows, techniques
-        )
+    excluded = sum(row["review_status"] == "excluded_from_modelled_scenarios" for row in review_rows)
+    tagged = {row["attack_technique"] for row in attack_rows if row["stride_status"] == "tagged"}
+    pending = {row["attack_technique"] for row in attack_rows if row["stride_status"] == "review_required"}
+    console.section("Applicability review (CVE / host / technique associations)")
+    console.table(("Result", "Count"), [
+        ("Screened", len(review_rows)),
+        ("Excluded by platform or modelled access", excluded),
+        ("Still require mechanism evidence", len(review_rows) - excluded),
+    ])
+    print(f"\nSTRIDE: {len(tagged)} candidate techniques tagged; {len(pending)} rules pending.")
+    print(f"Non-CVE analysis: {len(misconfigurations)} weaknesses; {len(misconfiguration_rows)} catalogue rows.")
+    console.note("Catalogue coverage is not confirmed attack feasibility. The heatmap shows CVE-derived candidates only.")
+    if pending:
+        console.note("Some candidate techniques still need a STRIDE rule; see attack_mapping.csv.", "REVIEW")
+    console.files([path for path, _, _ in outputs] + ["output/tactic_heatmap.png"])
 
-        write_mapping_review(
-            Path("output/mapping_review.csv"), review_rows
-        )
-
-    except (OSError, ValueError, KeyError, ValidationError) as exc:
-        print(f"Mapping review error: {exc}", file=sys.stderr)
-        return 1
-
-    excluded = sum(
-        row["review_status"] == "excluded_from_modelled_scenarios"
-        for row in review_rows
-    )
-
-    print(
-        f"Candidate CVE/host/technique associations reviewed: "
-        f"{len(review_rows)}"
-    )
-    print(f"Excluded by platform or modelled access: {excluded}")
-    print(
-        f"Associations requiring mechanism evidence: "
-        f"{len(review_rows) - excluded}"
-    )
-    print("Saved to: output/mapping_review.csv")
+    if args.verbose:
+        console.section("CVE inventory")
+        console.table(("CVE", "Host / service"), [
+            (cve, ", ".join(f"{item['host']}:{item['service']}" for item in locations))
+            for cve, locations in sorted(vulnerabilities.items())
+        ])
+        mapped = {row["cve"] for row in attack_rows if row["status"] == "mapped_candidate"}
+        console.section("CVEs without a complete catalogue chain")
+        for cve in sorted(set(vulnerabilities) - mapped):
+            print(f"  {cve}")
+        if len(mapped) == total:
+            print("  None")
+        console.section("Exported row counts")
+        console.table(("File", "Rows"), [(Path(path).name, len(rows)) for path, _, rows in outputs])
+        console.section("Non-CVE access scope")
+        unique = {(row["misconfiguration_id"], row["host"], row["network_scope"])
+                  for row in misconfiguration_rows}
+        console.table(("ID", "Host", "Scope"), sorted(unique))
+        console.section("Distinct candidate techniques per tactic")
+        console.table(("Tactic", "Count"), [(row["tactic"], row["technique_count"]) for row in tactic_counts])
+    console.note("Mapping and exports completed.", "OK")
     return 0
 
 

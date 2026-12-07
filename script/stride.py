@@ -1,11 +1,10 @@
-"""Prepare STRIDE candidates and their network context.
+"""Generate conditional STRIDE threats and review their network scope.
 
-The script identifies model elements, applies STRIDE applicability
-rules and examines service connectivity for each attacker scenario.
-Threat-specific feasibility assessment is not yet implemented.
+Candidates require further evidence of exploitation and failed controls.
 """
 
 import argparse
+import console_output as console
 import csv
 import sys
 from collections import Counter, deque
@@ -561,195 +560,87 @@ def write_csv(path, rows, fields):
         writer.writerows(rows)
 
 def main():
-    # The input path is supplied when running the script, for example:
-    # python script/stride.py network.json
-    parser = argparse.ArgumentParser(
-        description="Enumerate model elements for STRIDE analysis."
-    )
+    parser = argparse.ArgumentParser(description="Generate conditional STRIDE threats and candidate reviews.")
     parser.add_argument("input", help="Path to network.json")
-
-    parser.add_argument(
-        "--out",
-        default="output/threat_table.csv",
-        help="Destination of the conditional threat table",
-    )
-
-    parser.add_argument(
-        "--review",
-        default="output/threat_review.csv",
-        help="Destination of the complete candidate review",
-    )
-
+    parser.add_argument("--out", default="output/threat_table.csv", help="Conditional threat table")
+    parser.add_argument("--review", default="output/threat_review.csv", help="Complete candidate review")
+    parser.add_argument("-v", "--verbose", action="store_true", help="Show category counts, routes and an example")
     args = parser.parse_args()
+    console.title("STRIDE | Threat assessment")
+    stage = "Read input model"
 
-    # Load the file and apply the existing loader's validation rules.
-    # If the loader reports a problem, stop and show its error message.
     try:
         data = load(args.input)
         validate(data)
-    except ValidationError as error:
-        print(f"REJECTED: {error}", file=sys.stderr)
-        return 1
-
-    # Use the shared model to collect the elements, then count how
-    # many belong to each type.
-    model = Model(data)
-    elements = enumerate_elements(model)
-    counts = Counter(element["kind"] for element in elements)
-
-    # This summary checks what we extracted from the configuration.
-    # These are element counts, not threat counts.
-    print("Model elements identified:")
-    for kind in (
-        "process",
-        "data_store",
-        "external_entity",
-        "data_flow",
-    ):
-        print(f"  {kind}: {counts[kind]}")
-
-    print(f"Total: {len(elements)}")
-
-    # Generate candidates and show their distribution by STRIDE category.
-    candidates = build_candidates(elements)
-    threat_counts = Counter(
-        candidate["stride"] for candidate in candidates
-    )
-
-    print("\nSTRIDE candidates:")
-    for category, _ in STRIDE.values():
-        print(f"  {category}: {threat_counts[category]}")
-
-    print(f"Total candidates: {len(candidates)}")
-    print("These candidates still require a feasibility assessment.")
-
-    try:
+        model = Model(data)
+        elements = enumerate_elements(model)
+        candidates = build_candidates(elements)
+        stage = "Assess service connectivity"
         contexts = network_context(model)
-    except ValidationError as error:
-        print(f"REJECTED: {error}", file=sys.stderr)
-        return 1
-
-    print("\nNetwork context:")
-
-    for scenario_id, context in contexts.items():
-        direct_hosts = ", ".join(sorted(context["direct"])) or "none"
-
-        print(f"{scenario_id} - starting point: {context['origin']}")
-        print(
-            f"  Direct service access ({len(context['direct'])} hosts): "
-            f"{direct_hosts}"
-        )
-        print(
-            "  Hosts on potential network routes "
-            f"(including the starting host, if internal): "
-            f"{len(context['potential'])}"
-        )
-
-    print("Network routes do not prove successful exploitation.")
-
-    # Review the declared flows separately from the potential network routes.
-    reach = reachability(model)
-    consistent_flows = 0
-    review_flows = 0
-
-    print("\nData-flow consistency:")
-
-    for flow in sorted(model.flows, key=lambda item: item["id"]):
-        issue = flow_issue(model, flow, reach)
-        boundary = boundary_crossings(
-            model,
-            [flow["src"], flow["dst"]],
-        )
-
-        if issue:
-            review_flows += 1
-            print(f"  {flow['id']}: REVIEW - {issue}")
-        else:
-            consistent_flows += 1
-            print(f"  {flow['id']}: OK - {boundary}")
-
-    print(f"Consistent flows: {consistent_flows}")
-    print(f"Flows requiring review: {review_flows}")
-
-    threats, review = assess_candidates(
-        model, elements, candidates, contexts
-    )
-
-    try:
+        reach = reachability(model)
+        flow_results = [
+            (flow, flow_issue(model, flow, reach))
+            for flow in sorted(model.flows, key=lambda item: item["id"])
+        ]
+        threats, review = assess_candidates(model, elements, candidates, contexts)
+        stage = "Export CSV files"
         input_path = Path(args.input).resolve()
         threat_path = Path(args.out).resolve()
         review_path = Path(args.review).resolve()
-
-        # Prevent accidental replacement of the input or one output
-        # with the other if custom paths are supplied.
         if threat_path == review_path:
-            raise ValueError(
-                "The threat table and candidate review need different paths."
-            )
-
+            raise ValueError("The threat table and candidate review need different paths.")
         if input_path in {threat_path, review_path}:
-            raise ValueError(
-                "An output file must not overwrite the input model."
-            )
-
-        write_csv(
-            threat_path,
-            threats,
-            [
-                "id",
-                "element",
-                "stride",
-                "violated_property",
-                "description",
-                "trust_boundary_crossed",
-            ],
-        )
-
-        write_csv(
-            review_path,
-            review,
-            [
-                "id",
-                "element",
-                "stride",
-                "status",
-                "reason",
-            ],
-        )
-
-    except (OSError, ValueError) as error:
-        print(f"EXPORT FAILED: {error}", file=sys.stderr)
+            raise ValueError("An output file must not overwrite the input model.")
+        write_csv(threat_path, threats, [
+            "id", "element", "stride", "violated_property", "description", "trust_boundary_crossed",
+        ])
+        write_csv(review_path, review, ["id", "element", "stride", "status", "reason"])
+    except (ValidationError, OSError, ValueError, KeyError) as exc:
+        console.error(stage, exc)
         return 1
 
+    print(f"Input: {args.input}")
+    print(f"Model: {len(elements)} DFD elements | {len(candidates)} STRIDE candidates")
     statuses = Counter(row["status"] for row in review)
+    console.section("Candidate assessment")
+    console.table(("Result", "Count"), [
+        ("Conditional threats retained", len(threats)),
+        ("Outside modelled access", statuses["outside_modelled_access"]),
+        ("Withheld due to model conflicts", statuses["model_conflict"]),
+        ("Total candidates reviewed", len(review)),
+    ])
+    issues = [(flow, issue) for flow, issue in flow_results if issue]
+    console.section("Data-flow consistency")
+    print(f"  {len(flow_results) - len(issues)} consistent | {len(issues)} require review")
+    for flow, issue in issues:
+        console.note(f"{flow['id']}: {issue}", "REVIEW")
+    console.note("Retained threats are conditional. Network routes do not establish successful exploitation.")
+    console.files([args.out, args.review])
 
-    print("\nThreat assessment:")
-    print(f"Conditional threats: {len(threats)}")
-    print(
-        f"Outside modelled access: "
-        f"{statuses['outside_modelled_access']}"
-    )
-    print(
-        f"Model conflicts requiring review: "
-        f"{statuses['model_conflict']}"
-    )
-    print(f"Total candidates reviewed: {len(review)}")
-    print(f"Threat table saved to: {args.out}")
-    print(f"Candidate review saved to: {args.review}")
-
-    # Show one complete example before adding CSV export.
-    if threats:
-        example = threats[0]
-        print("\nExample threat:")
-        print(f"ID: {example['id']}")
-        print(f"Element: {example['element']}")
-        print(f"STRIDE: {example['stride']}")
-        print(f"Description: {example['description']}")
-        print(
-            f"Trust boundaries: "
-            f"{example['trust_boundary_crossed']}"
-        )
-
+    if args.verbose:
+        counts = Counter(element["kind"] for element in elements)
+        console.section("DFD elements")
+        console.table(("Type", "Count"), sorted(counts.items()))
+        categories = Counter(candidate["stride"] for candidate in candidates)
+        console.section("STRIDE categories")
+        console.table(("Category", "Candidates"), [(name, categories[name]) for name, _ in STRIDE.values()])
+        console.section("Network context")
+        console.table(("Scenario", "Origin", "Direct hosts", "Potential hosts"), [
+            (identifier, context["origin"], len(context["direct"]), len(context["potential"]))
+            for identifier, context in contexts.items()
+        ])
+        for identifier, context in contexts.items():
+            console.note(f"{identifier} direct hosts: {', '.join(sorted(context['direct'])) or 'none'}")
+        console.section("Consistent data flows")
+        for flow, issue in flow_results:
+            if not issue:
+                print(f"  {flow['id']}: {boundary_crossings(model, [flow['src'], flow['dst']])}")
+        if threats:
+            example = threats[0]
+            console.section(f"Example: {example['id']} | {example['element']} | {example['stride']}")
+            console.note(example["description"], "DETAIL")
+            console.note(example["trust_boundary_crossed"], "BOUNDARY")
+    console.note("Threat assessment and exports completed.", "OK")
     return 0
 
 

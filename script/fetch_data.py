@@ -1,6 +1,7 @@
 """Download and preserve the source data used by the mapper."""
 
 import argparse
+import console_output as console
 import json
 import sys
 import hashlib
@@ -44,12 +45,14 @@ def check_nvd_response(payload, expected_cves):
         )
 
 
-def download_nvd(cves, destination):
+def download_nvd(cves, destination, *, verbose=False):
     # Keep the original snapshot so repeated runs use the same source data.
     if destination.exists():
         snapshot = json.loads(destination.read_text(encoding="utf-8"))
         check_nvd_response(snapshot["response"], cves)
-        print(f"Using saved NVD snapshot: {destination}")
+        print(f"[CACHED] NVD API 2.0 | {len(cves)} CVE records")
+        if verbose:
+            console.note(str(destination), "FILE")
         return
 
     query = urlencode({"cveIds": ",".join(sorted(cves))})
@@ -60,7 +63,7 @@ def download_nvd(cves, destination):
         "User-Agent": "SecGov-HW3/1.0",
     })
 
-    print(f"Downloading NVD records for {len(cves)} CVEs...", flush=True)
+    print(f"[FETCH] NVD | requesting {len(cves)} CVE records...", flush=True)
 
     with urlopen(request, timeout=60) as response:
         payload = json.load(response)
@@ -82,7 +85,9 @@ def download_nvd(cves, destination):
     temporary.write_text(json.dumps(snapshot, indent=2), encoding="utf-8")
     temporary.replace(destination)
 
-    print(f"Saved {len(cves)} CVE records to {destination}")
+    print(f"[READY] NVD API 2.0 | {len(cves)} CVE records")
+    if verbose:
+        console.note(str(destination), "FILE")
 
 def check_capec_xml(content, expected_version):
     """Check that the download is the CAPEC catalogue we requested."""
@@ -105,7 +110,7 @@ def check_capec_xml(content, expected_version):
     return root, patterns
 
 
-def download_capec(destination):
+def download_capec(destination, *, verbose=False):
     version = "3.9"
     url = f"https://capec.mitre.org/data/xml/capec_v{version}.xml"
     metadata_path = destination.with_suffix(".metadata.json")
@@ -125,10 +130,12 @@ def download_capec(destination):
         if metadata["version"] != version:
             raise ValueError("The CAPEC metadata records a different version.")
 
-        print(f"Using saved CAPEC {version} catalogue: {destination}")
+        print(f"[CACHED] CAPEC {version} | catalogue verified")
+        if verbose:
+            console.note(f"{destination}; {metadata_path}", "FILES")
         return
 
-    print(f"Downloading CAPEC {version}...", flush=True)
+    print(f"[FETCH] CAPEC {version}...", flush=True)
 
     request = Request(url, headers={"User-Agent": "SecGov-HW3/1.0"})
     with urlopen(request, timeout=60) as response:
@@ -159,11 +166,11 @@ def download_capec(destination):
     metadata_temp.replace(metadata_path)
 
     print(
-        f"Saved CAPEC {version}: {len(patterns)} patterns "
+        f"[READY] CAPEC {version} | {len(patterns)} patterns "
         f"({active_count} non-deprecated)."
     )
-    print(f"XML: {destination}")
-    print(f"Metadata: {metadata_path}")
+    if verbose:
+        console.note(f"{destination}; {metadata_path}", "FILES")
 
 def check_attack_bundle(payload, expected_version):
     """Check the Enterprise collection version and the objects we need."""
@@ -206,7 +213,7 @@ def check_attack_bundle(payload, expected_version):
     return techniques, tactics
 
 
-def download_attack(destination):
+def download_attack(destination, *, verbose=False):
     version = "20.1"
 
     url = (
@@ -238,10 +245,12 @@ def download_attack(destination):
 
         check_attack_bundle(json.loads(content), version)
 
-        print(f"Using saved ATT&CK Enterprise {version} bundle: {destination}")
+        print(f"[CACHED] ATT&CK Enterprise {version} | bundle verified")
+        if verbose:
+            console.note(f"{destination}; {metadata_path}", "FILES")
         return
 
-    print(f"Downloading ATT&CK Enterprise {version}...", flush=True)
+    print(f"[FETCH] ATT&CK Enterprise {version}...", flush=True)
 
     request = Request(url, headers={"User-Agent": "SecGov-HW3/1.0"})
     with urlopen(request, timeout=60) as response:
@@ -275,34 +284,36 @@ def download_attack(destination):
     metadata_temp.replace(metadata_path)
 
     print(
-        f"Saved ATT&CK {version}: {techniques} active techniques/sub-techniques, "
+        f"[READY] ATT&CK {version} | {techniques} active techniques/sub-techniques, "
         f"{tactics} active tactics."
     )
-    print(f"Compressed size: {len(compressed) / 1_000_000:.2f} MB")
-    print(f"Bundle: {destination}")
-    print(f"Metadata: {metadata_path}")
+    if verbose:
+        console.note(f"Compressed size: {len(compressed) / 1_000_000:.2f} MB")
+        console.note(f"{destination}; {metadata_path}", "FILES")
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", help="Path to network.json")
+    parser.add_argument("-v", "--verbose", action="store_true", help="Show source file paths and download details")
     args = parser.parse_args()
-
+    console.title("DATA SOURCES | Download or reuse pinned data")
+    stage = "Read input model"
     try:
         data = load(args.input)
         validate(data)
         cves = Model(data).all_cves()
-
         if not cves:
             raise ValueError("The model contains no CVEs to download.")
-
-        download_nvd(cves, Path("data/nvd/nvd_snapshot.json"))
-        download_capec(Path("data/capec/capec_v3.9.xml"))
-        download_attack(Path("data/attack/enterprise-attack-20.1.json.gz"))
-
-    except (ValidationError, OSError, ValueError, KeyError, ET.ParseError) as exc:
-        print(f"Error: {exc}", file=sys.stderr)
+        stage = "NVD snapshot"
+        download_nvd(cves, Path("data/nvd/nvd_snapshot.json"), verbose=args.verbose)
+        stage = "CAPEC catalogue"
+        download_capec(Path("data/capec/capec_v3.9.xml"), verbose=args.verbose)
+        stage = "ATT&CK Enterprise bundle"
+        download_attack(Path("data/attack/enterprise-attack-20.1.json.gz"), verbose=args.verbose)
+    except (ValidationError, OSError, EOFError, ValueError, KeyError, ET.ParseError) as exc:
+        console.error(stage, exc)
         return 1
-
+    console.note("All source files are ready under data/.", "OK")
     return 0
 
 
