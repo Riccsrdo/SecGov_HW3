@@ -619,6 +619,159 @@ def plot_tactic_heatmap(path, counts, version):
     fig.savefig(path, dpi=180, bbox_inches="tight")
     plt.close(fig)
 
+def build_misconfiguration_table(
+    model, capec_path, links, techniques, tactics, attack_metadata
+):
+    """Use an explicitly reviewed non-CVE entry point into the CAPEC chain."""
+    from stride import network_context
+
+    contexts = network_context(model)
+    _, patterns = check_capec_xml(capec_path.read_bytes(), "3.9")
+
+    catalogue = {
+        f"CAPEC-{p.attrib['ID']}": p
+        for p in patterns
+    }
+
+    rules = {
+        "MC1": {
+            "expected": (
+                "H12",
+                "http",
+                "Default administrator credentials on web UI",
+            ),
+            "capec": "CAPEC-70",
+            "rationale": (
+                "Analyst-selected CAPEC: the model explicitly states "
+                "that default credentials remain on the web UI."
+            ),
+            "prerequisites": (
+                "Access to the HTTP login interface and default "
+                "credentials that are still accepted."
+            ),
+            "mitigation": (
+                "Replace default credentials and restrict access "
+                "to the management interface."
+            ),
+        },
+        "MC2": {
+            "expected": (
+                "H26",
+                "ssh",
+                "SSH password authentication enabled, no lockout",
+            ),
+            "capec": "CAPEC-49",
+            "rationale": (
+                "Analyst-selected CAPEC: password authentication without "
+                "lockout permits repeated password-guessing attempts."
+            ),
+            "prerequisites": (
+                "Access to SSH, an account to target, and a password "
+                "guessable within the attacker's resources. "
+                "No lockout does not guarantee success."
+            ),
+            "mitigation": (
+                "Prefer SSH keys; restrict SSH access and apply appropriate "
+                "throttling or lockout to remaining password authentication."
+            ),
+        },
+    }
+
+    seeds = []
+
+    for item in collect_misconfigurations(model):
+        weakness = item["weakness"]
+        host = item["host"]
+
+        scenarios = sorted(
+            name for name, context in contexts.items()
+            if host in context["potential"]
+        )
+
+        base = {
+            "misconfiguration_id": weakness["id"],
+            "host": host,
+            "service": weakness["service"],
+            "description": weakness.get("description", ""),
+            "model_grants": weakness.get("grants", ""),
+            "capec": "",
+            "capec_name": "",
+            "capec_version": "3.9",
+            "mapping_rationale": "",
+            "prerequisites": "",
+            "mitigation": "",
+            "access_scenarios": "; ".join(scenarios),
+            "network_scope": (
+                "potential_host_access"
+                if scenarios
+                else "outside_modelled_host_routes"
+            ),
+            "stride_tags": "",
+            "stride_rationale": "",
+            "status": "misconfiguration_review_required",
+            "reason": (
+                "No reviewed rule matches this misconfiguration and host."
+            ),
+        }
+
+        rule = rules.get(weakness["id"])
+        actual = (
+            host,
+            weakness["service"],
+            weakness.get("description", ""),
+        )
+
+        if rule is not None and actual == rule["expected"]:
+            pattern = catalogue[rule["capec"]]
+
+            if pattern.get("Status") == "Deprecated":
+                raise ValueError(
+                    "A reviewed misconfiguration references deprecated CAPEC data."
+                )
+
+            base.update({
+                "capec": rule["capec"],
+                "capec_name": pattern.attrib["Name"],
+                "mapping_rationale": rule["rationale"],
+                "prerequisites": rule["prerequisites"],
+                "mitigation": rule["mitigation"],
+                "stride_tags": "S",
+                "stride_rationale": (
+                    "Successful use of default or guessed credentials "
+                    "impersonates an authorised account; the attempt "
+                    "alone does not establish success."
+                ),
+                "status": "capec_candidate",
+                "reason": (
+                    "Reviewed non-CVE association; network access "
+                    "and authentication prerequisites still apply."
+                ),
+            })
+
+        seeds.append(base)
+
+    # Reuse the same catalogue-reference and tactic checks as the CVE pipeline.
+    return build_attack_table(
+        seeds, links, techniques, tactics, attack_metadata
+    )
+
+def write_misconfiguration_table(path, rows):
+    fields = [
+        "misconfiguration_id", "host", "service", "description", "model_grants",
+        "capec", "capec_name", "attack_technique", "attack_name",
+        "tactic_id", "tactic", "status", "reason",
+        "mapping_rationale", "prerequisites", "access_scenarios",
+        "network_scope", "stride_tags", "stride_rationale", "mitigation",
+        "capec_version", "attack_version", "attack_source",
+    ]
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    with path.open("w", newline="", encoding="utf-8-sig") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", help="Path to network.json")
@@ -791,6 +944,31 @@ def main():
     print(f"Tactics included in heatmap: {len(tactic_counts)}")
     print("Saved to: output/tactic_counts.csv")
     print("Saved to: output/tactic_heatmap.png")
+
+    try:
+        misconfiguration_rows = build_misconfiguration_table(
+            model,
+            Path("data/capec/capec_v3.9.xml"),
+            attack_links,
+            techniques,
+            tactics,
+            attack_metadata,
+        )
+
+        write_misconfiguration_table(
+            Path("output/misconfiguration_mapping.csv"),
+            misconfiguration_rows,
+        )
+
+    except (
+        OSError, ValueError, KeyError, ValidationError, ET.ParseError
+    ) as exc:
+        print(f"Misconfiguration mapping error: {exc}", file=sys.stderr)
+        return 1
+
+    print(f"Non-CVE weaknesses retained: {len(misconfigurations)}")
+    print(f"Non-CVE mapping rows: {len(misconfiguration_rows)}")
+    print("Saved to: output/misconfiguration_mapping.csv")
     return 0
 
 
