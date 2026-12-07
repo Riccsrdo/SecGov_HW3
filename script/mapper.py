@@ -772,6 +772,153 @@ def write_misconfiguration_table(path, rows):
         writer.writeheader()
         writer.writerows(rows)
 
+def build_mapping_review(model, attack_rows, techniques):
+    """Screen candidate associations without declaring them proven attacks."""
+    from stride import network_context
+
+    contexts = network_context(model)
+    inventory = collect_vulnerabilities(model)
+
+    pairs = sorted({
+        (row["cve"], row["attack_technique"])
+        for row in attack_rows
+        if row["status"] == "mapped_candidate"
+    })
+
+    notes = {
+        "CVE-2012-2122": (
+            "The CVE describes a MySQL authentication-comparison flaw. "
+            "This does not establish sniffing, browser hijacking, "
+            "or access-token manipulation."
+        ),
+        "CVE-2017-7494": (
+            "The CVE involves uploading a shared library to a writable "
+            "Samba share and loading it. HTML delivery and resource-fork "
+            "behaviour are not established."
+        ),
+        "CVE-2018-7600": (
+            "The CVE describes Drupal remote code execution. Native "
+            "linker/PATH hijacking, signing abuse, cookie theft, and "
+            "obfuscation are not established by that description."
+        ),
+        "CVE-2021-22205": (
+            "The CVE involves image-file parsing in GitLab. An "
+            "embedded-payload association needs payload-level evidence; "
+            "HTML smuggling is not established."
+        ),
+        "CVE-2021-44228": (
+            "The CVE concerns attacker-controlled JNDI lookups. Native "
+            "linker/PATH hijacking, signing abuse, cookie theft, obfuscation, "
+            "or denial of service require separate supporting evidence."
+        ),
+        "CVE-2022-22965": (
+            "The CVE concerns Java data binding. Check JDK and deployment "
+            "prerequisites; the description does not establish HTML "
+            "smuggling or resource-fork behaviour."
+        ),
+    }
+
+    reviews = []
+
+    for cve, identifier in pairs:
+        technique = techniques[identifier]
+        platforms = technique.get("x_mitre_platforms", [])
+
+        for location in inventory[cve]:
+            host_id = location["host"]
+            host = model.hosts[host_id]
+            os_name = host.get("os", "")
+            normalised = os_name.lower()
+
+            if normalised.startswith(
+                ("ubuntu", "debian", "centos", "red hat", "linux")
+            ):
+                platform = "Linux"
+            elif normalised.startswith("windows"):
+                platform = "Windows"
+            elif normalised.startswith(("macos", "mac os", "darwin")):
+                platform = "macOS"
+            else:
+                platform = ""
+
+            if not platform or not platforms:
+                platform_check = "unknown"
+            elif platform in platforms:
+                platform_check = "compatible"
+            else:
+                platform_check = "incompatible"
+
+            scenarios = sorted(
+                name for name, context in contexts.items()
+                if host_id in context["potential"]
+            )
+
+            exclusions = []
+
+            if platform_check == "incompatible":
+                exclusions.append(
+                    "Host OS is outside the technique's declared platforms."
+                )
+
+            if not scenarios:
+                exclusions.append(
+                    "No host route in the two modelled attacker scenarios."
+                )
+
+            if exclusions:
+                status = "excluded_from_modelled_scenarios"
+                reason = " ".join(exclusions)
+            else:
+                status = "needs_mechanism_review"
+                reason = (
+                    "Potential connectivity and platform compatibility "
+                    "do not establish that this CVE implements the mapped "
+                    "technique or meets its prerequisites."
+                )
+
+                if platform_check == "unknown":
+                    reason += " Platform information also requires review."
+
+            reviews.append({
+                "cve": cve,
+                "host": host_id,
+                "service": location["service"],
+                "host_os": os_name,
+                "attack_technique": identifier,
+                "attack_name": technique["name"],
+                "attack_platforms": "; ".join(platforms),
+                "platform_check": platform_check,
+                "access_scenarios": "; ".join(scenarios),
+                "review_status": status,
+                "reason": reason,
+                "cve_mechanism_note": notes.get(
+                    cve, "No CVE-specific mechanism review recorded."
+                ),
+                "cve_source": f"https://nvd.nist.gov/vuln/detail/{cve}",
+                "attack_source": (
+                    "data/attack/enterprise-attack-20.1.json.gz"
+                ),
+                "nvd_source": "data/nvd/nvd_snapshot.json",
+            })
+
+    return reviews
+
+def write_mapping_review(path, rows):
+    fields = [
+        "cve", "host", "service", "host_os",
+        "attack_technique", "attack_name", "attack_platforms",
+        "platform_check", "access_scenarios", "review_status",
+        "reason", "cve_mechanism_note", "cve_source",
+        "attack_source", "nvd_source",
+    ]
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    with path.open("w", newline="", encoding="utf-8-sig") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", help="Path to network.json")
@@ -969,6 +1116,35 @@ def main():
     print(f"Non-CVE weaknesses retained: {len(misconfigurations)}")
     print(f"Non-CVE mapping rows: {len(misconfiguration_rows)}")
     print("Saved to: output/misconfiguration_mapping.csv")
+
+    try:
+        review_rows = build_mapping_review(
+            model, attack_rows, techniques
+        )
+
+        write_mapping_review(
+            Path("output/mapping_review.csv"), review_rows
+        )
+
+    except (OSError, ValueError, KeyError, ValidationError) as exc:
+        print(f"Mapping review error: {exc}", file=sys.stderr)
+        return 1
+
+    excluded = sum(
+        row["review_status"] == "excluded_from_modelled_scenarios"
+        for row in review_rows
+    )
+
+    print(
+        f"Candidate CVE/host/technique associations reviewed: "
+        f"{len(review_rows)}"
+    )
+    print(f"Excluded by platform or modelled access: {excluded}")
+    print(
+        f"Associations requiring mechanism evidence: "
+        f"{len(review_rows) - excluded}"
+    )
+    print("Saved to: output/mapping_review.csv")
     return 0
 
 
