@@ -1,0 +1,331 @@
+﻿id,element,stride,status,reason
+TH001,process:H01,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH002,process:H01,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH003,process:H01,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH004,process:H01,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH005,process:H01,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH006,process:H01,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH007,store:H01:catalogue,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH008,store:H01:catalogue,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH009,store:H01:catalogue,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH010,store:H01:catalogue,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH011,store:H01:orders-cache,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH012,store:H01:orders-cache,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH013,store:H01:orders-cache,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH014,store:H01:orders-cache,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH015,process:H02,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH016,process:H02,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH017,process:H02,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH018,process:H02,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH019,process:H02,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH020,process:H02,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH021,store:H02:zone-files,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH022,store:H02:zone-files,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH023,store:H02:zone-files,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH024,store:H02:zone-files,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH025,process:H03,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH026,process:H03,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH027,process:H03,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH028,process:H03,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH029,process:H03,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH030,process:H03,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH031,store:H03:mailboxes,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH032,store:H03:mailboxes,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH033,store:H03:mailboxes,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH034,store:H03:mailboxes,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH035,process:H04,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH036,process:H04,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH037,process:H04,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH038,process:H04,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH039,process:H04,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH040,process:H04,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH041,store:H04:vpn-credentials,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH042,store:H04:vpn-credentials,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH043,store:H04:vpn-credentials,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH044,store:H04:vpn-credentials,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH045,process:H05,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH046,process:H05,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH047,process:H05,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH048,process:H05,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH049,process:H05,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH050,process:H05,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH051,store:H05:partner-files,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH052,store:H05:partner-files,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH053,store:H05:partner-files,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH054,store:H05:partner-files,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH055,process:H06,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH056,process:H06,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH057,process:H06,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH058,process:H06,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH059,process:H06,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH060,process:H06,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH061,process:H07,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH062,process:H07,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH063,process:H07,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH064,process:H07,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH065,process:H07,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH066,process:H07,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH067,store:H07:user-files,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH068,store:H07:user-files,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH069,store:H07:user-files,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH070,store:H07:user-files,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH071,process:H08,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH072,process:H08,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH073,process:H08,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH074,process:H08,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH075,process:H08,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH076,process:H08,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH077,store:H08:user-files,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH078,store:H08:user-files,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH079,store:H08:user-files,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH080,store:H08:user-files,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH081,process:H09,Spoofing,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH082,process:H09,Tampering,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH083,process:H09,Repudiation,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH084,process:H09,Information disclosure,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH085,process:H09,Denial of service,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH086,process:H09,Elevation of privilege,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH087,store:H09:user-files,Tampering,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH088,store:H09:user-files,Repudiation,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH089,store:H09:user-files,Information disclosure,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH090,store:H09:user-files,Denial of service,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH091,process:H10,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH092,process:H10,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH093,process:H10,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH094,process:H10,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH095,process:H10,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH096,process:H10,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH097,store:H10:user-files,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH098,store:H10:user-files,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH099,store:H10:user-files,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH100,store:H10:user-files,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH101,process:H11,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH102,process:H11,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH103,process:H11,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH104,process:H11,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH105,process:H11,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH106,process:H11,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH107,store:H11:domain-admin-credentials-cached,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH108,store:H11:domain-admin-credentials-cached,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH109,store:H11:domain-admin-credentials-cached,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH110,store:H11:domain-admin-credentials-cached,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH111,store:H11:user-files,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH112,store:H11:user-files,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH113,store:H11:user-files,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH114,store:H11:user-files,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH115,process:H12,Spoofing,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH116,process:H12,Tampering,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH117,process:H12,Repudiation,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH118,process:H12,Information disclosure,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH119,process:H12,Denial of service,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH120,process:H12,Elevation of privilege,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH121,store:H12:user-files,Tampering,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH122,store:H12:user-files,Repudiation,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH123,store:H12:user-files,Information disclosure,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH124,store:H12:user-files,Denial of service,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH125,process:H13,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH126,process:H13,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH127,process:H13,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH128,process:H13,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH129,process:H13,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH130,process:H13,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH131,store:H13:ad-database,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH132,store:H13:ad-database,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH133,store:H13:ad-database,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH134,store:H13:ad-database,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH135,store:H13:password-hashes,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH136,store:H13:password-hashes,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH137,store:H13:password-hashes,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH138,store:H13:password-hashes,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH139,process:H14,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH140,process:H14,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH141,process:H14,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH142,process:H14,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH143,process:H14,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH144,process:H14,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH145,store:H14:shared-documents,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH146,store:H14:shared-documents,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH147,store:H14:shared-documents,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH148,store:H14:shared-documents,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH149,process:H15,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH150,process:H15,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH151,process:H15,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH152,process:H15,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH153,process:H15,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH154,process:H15,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH155,store:H15:internal-docs,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH156,store:H15:internal-docs,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH157,store:H15:internal-docs,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH158,store:H15:internal-docs,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH159,process:H16,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH160,process:H16,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH161,process:H16,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH162,process:H16,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH163,process:H16,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH164,process:H16,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH165,store:H16:deploy-keys,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH166,store:H16:deploy-keys,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH167,store:H16:deploy-keys,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH168,store:H16:deploy-keys,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH169,store:H16:source-code,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH170,store:H16:source-code,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH171,store:H16:source-code,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH172,store:H16:source-code,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH173,process:H17,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH174,process:H17,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH175,process:H17,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH176,process:H17,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH177,process:H17,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH178,process:H17,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH179,store:H17:db-credentials,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH180,store:H17:db-credentials,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH181,store:H17:db-credentials,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH182,store:H17:db-credentials,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH183,store:H17:session-data,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH184,store:H17:session-data,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH185,store:H17:session-data,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH186,store:H17:session-data,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH187,process:H18,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH188,process:H18,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH189,process:H18,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH190,process:H18,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH191,process:H18,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH192,process:H18,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH193,store:H18:db-backups,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH194,store:H18:db-backups,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH195,store:H18:db-backups,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH196,store:H18:db-backups,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH197,process:H19,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH198,process:H19,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH199,process:H19,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH200,process:H19,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH201,process:H19,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH202,process:H19,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH203,store:H19:audit-logs,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH204,store:H19:audit-logs,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH205,store:H19:audit-logs,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH206,store:H19:audit-logs,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH207,process:H20,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH208,process:H20,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH209,process:H20,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH210,process:H20,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH211,process:H20,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH212,process:H20,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH213,store:H20:customer-pii,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH214,store:H20:customer-pii,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH215,store:H20:customer-pii,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH216,store:H20:customer-pii,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH217,store:H20:payment-tokens,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH218,store:H20:payment-tokens,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH219,store:H20:payment-tokens,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH220,store:H20:payment-tokens,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH221,process:H21,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH222,process:H21,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH223,process:H21,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH224,process:H21,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH225,process:H21,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH226,process:H21,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH227,store:H21:ledger,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH228,store:H21:ledger,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH229,store:H21:ledger,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH230,store:H21:ledger,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH231,store:H21:payroll,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH232,store:H21:payroll,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH233,store:H21:payroll,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH234,store:H21:payroll,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH235,process:H22,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH236,process:H22,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH237,process:H22,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH238,process:H22,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH239,process:H22,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH240,process:H22,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH241,store:H22:hr-records,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH242,store:H22:hr-records,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH243,store:H22:hr-records,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH244,store:H22:hr-records,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH245,process:H23,Spoofing,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH246,process:H23,Tampering,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH247,process:H23,Repudiation,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH248,process:H23,Information disclosure,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH249,process:H23,Denial of service,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH250,process:H23,Elevation of privilege,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH251,store:H23:source-checkouts,Tampering,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH252,store:H23:source-checkouts,Repudiation,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH253,store:H23:source-checkouts,Information disclosure,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH254,store:H23:source-checkouts,Denial of service,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH255,process:H24,Spoofing,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH256,process:H24,Tampering,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH257,process:H24,Repudiation,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH258,process:H24,Information disclosure,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH259,process:H24,Denial of service,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH260,process:H24,Elevation of privilege,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH261,store:H24:test-data,Tampering,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH262,store:H24:test-data,Repudiation,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH263,store:H24:test-data,Information disclosure,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH264,store:H24:test-data,Denial of service,outside_modelled_access,"No service-connectivity route from S1/S2, or initial host access, supports this element in the supplied model. This does not prove safety against other attackers or missing connectivity."
+TH265,process:H25,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH266,process:H25,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH267,process:H25,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH268,process:H25,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH269,process:H25,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH270,process:H25,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH271,store:H25:deploy-keys,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH272,store:H25:deploy-keys,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH273,store:H25:deploy-keys,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH274,store:H25:deploy-keys,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH275,process:H26,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH276,process:H26,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH277,process:H26,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH278,process:H26,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH279,process:H26,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH280,process:H26,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH281,store:H26:ssh-keys,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH282,store:H26:ssh-keys,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH283,store:H26:ssh-keys,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH284,store:H26:ssh-keys,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH285,process:H27,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH286,process:H27,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH287,process:H27,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH288,process:H27,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH289,process:H27,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH290,process:H27,Elevation of privilege,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH291,store:H27:dashboards,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH292,store:H27:dashboards,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH293,store:H27:dashboards,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH294,store:H27:dashboards,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH295,entity:ext-customer,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH296,entity:ext-customer,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH297,entity:ext-employee,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH298,entity:ext-employee,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH299,entity:ext-partner,Spoofing,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH300,entity:ext-partner,Repudiation,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH301,flow:F1,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH302,flow:F1,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH303,flow:F1,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH304,flow:F10,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH305,flow:F10,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH306,flow:F10,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH307,flow:F2,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH308,flow:F2,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH309,flow:F2,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH310,flow:F3,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH311,flow:F3,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH312,flow:F3,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH313,flow:F4,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH314,flow:F4,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH315,flow:F4,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH316,flow:F5,Tampering,model_conflict,"SSH flow to H20, but no matching destination service is declared. Clarify the model."
+TH317,flow:F5,Information disclosure,model_conflict,"SSH flow to H20, but no matching destination service is declared. Clarify the model."
+TH318,flow:F5,Denial of service,model_conflict,"SSH flow to H20, but no matching destination service is declared. Clarify the model."
+TH319,flow:F6,Tampering,model_conflict,"SSH flow to H21, but no matching destination service is declared. Clarify the model."
+TH320,flow:F6,Information disclosure,model_conflict,"SSH flow to H21, but no matching destination service is declared. Clarify the model."
+TH321,flow:F6,Denial of service,model_conflict,"SSH flow to H21, but no matching destination service is declared. Clarify the model."
+TH322,flow:F7,Tampering,model_conflict,"SSH flow to H22, but no matching destination service is declared. Clarify the model."
+TH323,flow:F7,Information disclosure,model_conflict,"SSH flow to H22, but no matching destination service is declared. Clarify the model."
+TH324,flow:F7,Denial of service,model_conflict,"SSH flow to H22, but no matching destination service is declared. Clarify the model."
+TH325,flow:F8,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH326,flow:F8,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH327,flow:F8,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH328,flow:F9,Tampering,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH329,flow:F9,Information disclosure,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.
+TH330,flow:F9,Denial of service,conditional,Element type and network scope permit further analysis. The description states prerequisites not established by this JSON.

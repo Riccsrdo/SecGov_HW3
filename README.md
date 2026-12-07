@@ -1,6 +1,126 @@
+# Security Governance HW3 — Threat Modeling
 
+This repository contains the group's threat-modeling work for Security Governance HW3. The instructions below cover the STRIDE assessment, attack-library mapping and the attack-graph command provided by Raffaele.
 
+## Run from the repository root
 
-Ag.py command
+Run all commands from the directory containing `network.json`, `data/`, `script/` and `output/`. The scripts use relative data and output paths.
 
-python -I script/ag.py network.json --out output/paths_risk.csv --graph output/attack_graph.png --cutoff 9 
+The STRIDE and mapping examples use the Windows Python launcher and Python 3.14. On other systems, replace `py -3.14` with the appropriate Python command.
+
+### Install dependencies
+
+```powershell
+py -3.14 -m pip install -r requirements.txt
+```
+
+### Prepare the source data
+
+```powershell
+py -3.14 script/fetch_data.py network.json
+```
+
+### Run the STRIDE assessment
+
+```powershell
+py -3.14 script/stride.py network.json
+```
+
+### Run the attack-library mapping
+
+```powershell
+py -3.14 script/mapper.py network.json
+```
+
+Keep `script/console_output.py` alongside these three scripts: they use it to format their terminal output.
+
+The default output provides a compact summary. Add `--verbose` for additional detail, or `--help` to display the available options:
+
+```powershell
+py -3.14 script/mapper.py network.json --verbose
+```
+
+### Run the attack graph and path-risk analysis
+
+ag.py command:
+
+```powershell
+python -I script/ag.py network.json --out output/paths_risk.csv --graph output/attack_graph.png --cutoff 9
+```
+
+This command requests path-risk results in `output/paths_risk.csv` and an attack-graph image in `output/attack_graph.png`, using a cutoff of 9.
+
+The command is preserved as supplied. Its execution requires the version of `ag.py` that implements these command-line options and the required dependencies in the Python environment selected by `python`.
+
+### Run the STRIDE and mapping tests
+
+```powershell
+py -3.14 -m unittest discover -s test -p "test_*.py" -v
+```
+
+The existing 18 tests cover STRIDE and mapping behaviour. They do not establish correctness of the attack-graph, path-risk or mitigation workflow.
+
+## Reproducible source data
+
+`fetch_data.py` reuses and checks the existing snapshots. When the relevant files are absent, it downloads them.
+
+The repository contains:
+
+- An NVD API 2.0 snapshot.
+- CAPEC 3.9.
+- ATT&CK Enterprise 20.1.
+
+CAPEC and ATT&CK metadata record retrieval details and checksums. NVD API 2.0 is an API version, not a frozen catalogue release; the saved response and retrieval timestamp identify the local snapshot.
+
+Retain the source files and their metadata together. The library mapping can run offline with these files and the Python dependencies installed.
+
+No independent CWE catalogue is downloaded: CWE identifiers come from NVD and are matched to CAPEC relationships.
+
+## Outputs and interpretation
+
+### STRIDE and attack-library mapping
+
+| File in `output/` | Purpose |
+| --- | --- |
+| `threat_table.csv` | Conditional STRIDE threats retained for assessment |
+| `threat_review.csv` | All candidates, including access exclusions and model conflicts |
+| `cwe_mapping.csv` | CVE-to-CWE associations and missing mappings |
+| `cwe_capec_mapping.csv` | Candidate CAPEC associations |
+| `attack_mapping.csv` | Candidate ATT&CK chains and project-specific STRIDE tags |
+| `mapping_review.csv` | Platform, network-access and mechanism review of CVE/host/technique associations |
+| `misconfiguration_mapping.csv` | Separate mapping of non-CVE weaknesses |
+| `tactic_counts.csv` | Distinct CVE-derived candidate techniques per tactic |
+| `tactic_heatmap.png` | Visualisation of those catalogue counts, not a risk score |
+
+For the supplied model and snapshots, STRIDE reviews 330 candidates:
+
+- 281 are retained conditionally.
+- 40 are outside modelled access.
+- 9 are withheld because of model conflicts.
+
+A retained threat does not establish successful exploitation or a failed control.
+
+The mapping covers 22 unique CVEs. Specific CWE identifiers are available for 19, CAPEC candidates for 15, and complete ATT&CK catalogue chains for 6.
+
+The applicability review contains 30 CVE/host/technique associations: 16 are excluded by platform or modelled access, and 14 still require mechanism evidence. These are catalogue associations, not 14 validated attacks.
+
+The heatmap excludes the separately reported non-CVE weaknesses.
+
+### Attack graph and path-risk analysis
+
+The attack-graph command above specifies these output paths:
+
+| File in `output/` | Purpose |
+| --- | --- |
+| `paths_risk.csv` | Path-risk results requested by the attack-graph command |
+| `attack_graph.png` | Attack-graph visualisation requested by the attack-graph command |
+
+These outputs require separate validation using the integrated version of `ag.py`.
+
+## Open integration checks
+
+- Flows F5–F7 describe SSH to H20–H22, but those destinations have no SSH service declared. Confirm the intended model before resolving these warnings.
+- Align the DFD representation of data stores with the elements used by STRIDE.
+- Ensure the integrated version of `ag.py` includes Raffaele's command-line interface and path enumeration.
+- Verify service-port checks in the integrated attack graph. The older version examined during the ZIP review accepted any allowed destination port when constructing remote CVE edges. For example, it created a MySQL exploit edge from H18 to H20 despite the model permitting only port 22 on that route. Check whether this issue is resolved in the updated version.
+- After resolving merge conflicts, rerun the tests and the relevant commands before relying on the combined outputs in the final report.
