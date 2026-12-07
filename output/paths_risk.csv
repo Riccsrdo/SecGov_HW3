@@ -1,0 +1,87 @@
+goal,host,priv,rank,path_len,MTAO,likelihood,impact,risk,path
+G1,H20,root,1,3,14.01,0.643,1.68,1.080,guest@ATTACKER -> user@H01 -> guest@H01 -> user@H20 -> root@H20
+G1,H20,root,2,4,14.07,0.640,1.68,1.076,guest@ATTACKER -> user@H01 -> guest@H01 -> user@H17 -> user@H20 -> root@H20
+G1,H20,root,3,5,15.96,0.562,1.68,0.944,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H12 -> guest@H12 -> user@H26 -> guest@H26 -> user@H20 -> root@H20
+G1,H20,root,4,5,16.07,0.558,1.68,0.937,guest@ATTACKER -> user@H03 -> guest@H03 -> root@H13 -> root@H26 -> user@H26 -> guest@H26 -> user@H20 -> root@H20
+G1,H20,root,5,5,16.07,0.558,1.68,0.937,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H08 -> guest@H08 -> user@H26 -> guest@H26 -> user@H20 -> root@H20
+G1,H20,root,6,5,16.07,0.558,1.68,0.937,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H12 -> guest@H12 -> user@H17 -> user@H20 -> root@H20
+G1,H20,root,7,4,16.13,0.556,1.68,0.934,guest@ATTACKER -> user@H01 -> guest@H01 -> user@H17 -> guest@H17 -> user@H20 -> root@H20
+G1,H20,root,8,5,16.19,0.554,1.68,0.931,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H08 -> guest@H08 -> user@H17 -> user@H20 -> root@H20
+G1,H20,root,9,5,16.85,0.531,1.68,0.893,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H26 -> guest@H26 -> user@H20 -> root@H20
+G1,H20,root,10,5,16.85,0.531,1.68,0.893,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H26 -> guest@H26 -> user@H20 -> root@H20
+G1,H20,root,11,5,16.97,0.528,1.68,0.886,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H17 -> user@H20 -> root@H20
+G1,H20,root,12,5,16.97,0.528,1.68,0.886,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H17 -> user@H20 -> root@H20
+G1,H20,root,13,5,18.13,0.493,1.68,0.828,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H12 -> guest@H12 -> user@H01 -> guest@H01 -> user@H20 -> root@H20
+G1,H20,root,14,5,18.13,0.493,1.68,0.828,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H12 -> guest@H12 -> user@H17 -> guest@H17 -> user@H20 -> root@H20
+G1,H20,root,15,5,18.13,0.493,1.68,0.828,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H12 -> guest@H12 -> user@H27 -> guest@H27 -> user@H20 -> root@H20
+G1,H20,root,16,6,18.19,0.491,1.68,0.825,guest@ATTACKER -> user@H03 -> guest@H03 -> root@H13 -> root@H26 -> user@H26 -> guest@H26 -> user@H17 -> user@H20 -> root@H20
+G1,H20,root,17,5,18.24,0.490,1.68,0.823,guest@ATTACKER -> user@H01 -> guest@H01 -> user@H17 -> guest@H17 -> user@H27 -> guest@H27 -> user@H20 -> root@H20
+G1,H20,root,18,5,18.24,0.490,1.68,0.823,guest@ATTACKER -> user@H03 -> guest@H03 -> root@H13 -> user@H13 -> guest@H13 -> user@H27 -> guest@H27 -> user@H20 -> root@H20
+G1,H20,root,19,5,18.24,0.490,1.68,0.823,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H08 -> guest@H08 -> user@H01 -> guest@H01 -> user@H20 -> root@H20
+G1,H20,root,20,5,18.24,0.490,1.68,0.823,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H08 -> guest@H08 -> user@H17 -> guest@H17 -> user@H20 -> root@H20
+G1,H20,root,21,5,18.24,0.490,1.68,0.823,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H08 -> guest@H08 -> user@H27 -> guest@H27 -> user@H20 -> root@H20
+G1,H20,root,22,6,18.97,0.470,1.68,0.790,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H26 -> guest@H26 -> user@H17 -> user@H20 -> root@H20
+G1,H20,root,23,6,18.97,0.470,1.68,0.790,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H26 -> guest@H26 -> user@H17 -> user@H20 -> root@H20
+G1,H20,root,24,5,19.03,0.469,1.68,0.788,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H01 -> guest@H01 -> user@H20 -> root@H20
+G1,H20,root,25,5,19.03,0.469,1.68,0.788,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H17 -> guest@H17 -> user@H20 -> root@H20
+G1,H20,root,26,5,19.03,0.469,1.68,0.788,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H27 -> guest@H27 -> user@H20 -> root@H20
+G1,H20,root,27,5,19.03,0.469,1.68,0.788,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H01 -> guest@H01 -> user@H20 -> root@H20
+G1,H20,root,28,5,19.03,0.469,1.68,0.788,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H17 -> guest@H17 -> user@H20 -> root@H20
+G1,H20,root,29,5,19.03,0.469,1.68,0.788,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H27 -> guest@H27 -> user@H20 -> root@H20
+G1,H20,root,30,6,19.08,0.467,1.68,0.785,guest@ATTACKER -> user@H03 -> guest@H03 -> root@H13 -> user@H13 -> user@H07 -> guest@H07 -> user@H17 -> user@H20 -> root@H20
+G1,H20,root,31,6,19.08,0.467,1.68,0.785,guest@ATTACKER -> user@H03 -> guest@H03 -> root@H13 -> user@H13 -> user@H10 -> guest@H10 -> user@H17 -> user@H20 -> root@H20
+G1,H20,root,32,6,19.08,0.467,1.68,0.785,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H01 -> guest@H01 -> user@H17 -> user@H20 -> root@H20
+G1,H20,root,33,6,19.08,0.467,1.68,0.785,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H27 -> guest@H27 -> user@H17 -> user@H20 -> root@H20
+G1,H20,root,34,6,19.08,0.467,1.68,0.785,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H01 -> guest@H01 -> user@H17 -> user@H20 -> root@H20
+G1,H20,root,35,6,19.08,0.467,1.68,0.785,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H27 -> guest@H27 -> user@H17 -> user@H20 -> root@H20
+G2,H13,root,1,2,4.23,2.343,1.68,3.936,guest@ATTACKER -> user@H03 -> guest@H03 -> root@H13
+G2,H13,root,2,3,6.23,1.520,1.68,2.553,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H12 -> guest@H12 -> root@H13
+G2,H13,root,3,3,6.34,1.490,1.68,2.503,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H08 -> guest@H08 -> root@H13
+G2,H13,root,4,3,7.13,1.313,1.68,2.206,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> root@H13
+G2,H13,root,5,3,7.13,1.313,1.68,2.206,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> root@H13
+G2,H13,root,6,4,8.23,1.125,1.68,1.891,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H12 -> guest@H12 -> user@H26 -> guest@H26 -> root@H13
+G2,H13,root,7,4,8.34,1.109,1.68,1.863,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H08 -> guest@H08 -> user@H26 -> guest@H26 -> root@H13
+G2,H13,root,8,4,8.34,1.109,1.68,1.863,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H12 -> guest@H12 -> user@H03 -> guest@H03 -> root@H13
+G2,H13,root,9,4,8.34,1.109,1.68,1.863,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H12 -> guest@H12 -> user@H27 -> guest@H27 -> root@H13
+G2,H13,root,10,4,8.46,1.093,1.68,1.836,guest@ATTACKER -> user@H01 -> guest@H01 -> user@H17 -> guest@H17 -> user@H27 -> guest@H27 -> root@H13
+G2,H13,root,11,4,8.46,1.093,1.68,1.836,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H08 -> guest@H08 -> user@H03 -> guest@H03 -> root@H13
+G2,H13,root,12,4,8.46,1.093,1.68,1.836,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H08 -> guest@H08 -> user@H27 -> guest@H27 -> root@H13
+G2,H13,root,13,4,9.13,1.008,1.68,1.693,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H26 -> guest@H26 -> root@H13
+G2,H13,root,14,4,9.13,1.008,1.68,1.693,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H26 -> guest@H26 -> root@H13
+G2,H13,root,15,4,9.24,0.995,1.68,1.671,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H03 -> guest@H03 -> root@H13
+G2,H13,root,16,4,9.24,0.995,1.68,1.671,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H27 -> guest@H27 -> root@H13
+G2,H13,root,17,4,9.24,0.995,1.68,1.671,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H03 -> guest@H03 -> root@H13
+G2,H13,root,18,4,9.24,0.995,1.68,1.671,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H27 -> guest@H27 -> root@H13
+G2,H13,root,19,5,10.46,0.873,1.68,1.466,guest@ATTACKER -> user@H01 -> guest@H01 -> user@H17 -> guest@H17 -> user@H27 -> guest@H27 -> user@H12 -> guest@H12 -> root@H13
+G2,H13,root,20,5,10.57,0.863,1.68,1.450,guest@ATTACKER -> user@H01 -> guest@H01 -> user@H17 -> guest@H17 -> user@H27 -> guest@H27 -> user@H08 -> guest@H08 -> root@H13
+G2,H13,root,21,5,11.13,0.818,1.68,1.374,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H12 -> guest@H12 -> user@H26 -> user@H07 -> guest@H07 -> root@H13
+G2,H13,root,22,5,11.13,0.818,1.68,1.374,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H12 -> guest@H12 -> user@H26 -> user@H10 -> guest@H10 -> root@H13
+G2,H13,root,23,5,11.13,0.818,1.68,1.374,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H26 -> guest@H26 -> user@H12 -> guest@H12 -> root@H13
+G2,H13,root,24,5,11.13,0.818,1.68,1.374,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H26 -> guest@H26 -> user@H12 -> guest@H12 -> root@H13
+G2,H13,root,25,5,11.24,0.809,1.68,1.359,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H08 -> guest@H08 -> user@H26 -> user@H07 -> guest@H07 -> root@H13
+G2,H13,root,26,5,11.24,0.809,1.68,1.359,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H08 -> guest@H08 -> user@H26 -> user@H10 -> guest@H10 -> root@H13
+G2,H13,root,27,5,11.24,0.809,1.68,1.359,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H12 -> guest@H12 -> user@H27 -> user@H07 -> guest@H07 -> root@H13
+G2,H13,root,28,5,11.24,0.809,1.68,1.359,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H12 -> guest@H12 -> user@H27 -> user@H10 -> guest@H10 -> root@H13
+G2,H13,root,29,5,11.24,0.809,1.68,1.359,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H26 -> guest@H26 -> user@H08 -> guest@H08 -> root@H13
+G2,H13,root,30,5,11.24,0.809,1.68,1.359,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H27 -> guest@H27 -> user@H12 -> guest@H12 -> root@H13
+G2,H13,root,31,5,11.24,0.809,1.68,1.359,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H26 -> guest@H26 -> user@H08 -> guest@H08 -> root@H13
+G2,H13,root,32,5,11.24,0.809,1.68,1.359,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H27 -> guest@H27 -> user@H12 -> guest@H12 -> root@H13
+G2,H13,root,33,5,11.36,0.801,1.68,1.345,guest@ATTACKER -> user@H01 -> guest@H01 -> user@H17 -> guest@H17 -> user@H27 -> user@H07 -> guest@H07 -> root@H13
+G2,H13,root,34,5,11.36,0.801,1.68,1.345,guest@ATTACKER -> user@H01 -> guest@H01 -> user@H17 -> guest@H17 -> user@H27 -> user@H10 -> guest@H10 -> root@H13
+G2,H13,root,35,5,11.36,0.801,1.68,1.345,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H08 -> guest@H08 -> user@H27 -> user@H07 -> guest@H07 -> root@H13
+G2,H13,root,36,5,11.36,0.801,1.68,1.345,guest@ATTACKER -> root@H04 -> user@H04 -> guest@H04 -> user@H08 -> guest@H08 -> user@H27 -> user@H10 -> guest@H10 -> root@H13
+G2,H13,root,37,5,11.36,0.801,1.68,1.345,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H14 -> guest@H14 -> user@H27 -> guest@H27 -> root@H13
+G2,H13,root,38,5,11.36,0.801,1.68,1.345,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H15 -> guest@H15 -> user@H27 -> guest@H27 -> root@H13
+G2,H13,root,39,5,11.36,0.801,1.68,1.345,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H17 -> guest@H17 -> user@H27 -> guest@H27 -> root@H13
+G2,H13,root,40,5,11.36,0.801,1.68,1.345,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H27 -> guest@H27 -> user@H08 -> guest@H08 -> root@H13
+G2,H13,root,41,5,11.36,0.801,1.68,1.345,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H14 -> guest@H14 -> user@H27 -> guest@H27 -> root@H13
+G2,H13,root,42,5,11.36,0.801,1.68,1.345,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H15 -> guest@H15 -> user@H27 -> guest@H27 -> root@H13
+G2,H13,root,43,5,11.36,0.801,1.68,1.345,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H17 -> guest@H17 -> user@H27 -> guest@H27 -> root@H13
+G2,H13,root,44,5,11.36,0.801,1.68,1.345,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H27 -> guest@H27 -> user@H08 -> guest@H08 -> root@H13
+G2,H13,root,45,5,12.03,0.754,1.68,1.267,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H26 -> user@H10 -> guest@H10 -> root@H13
+G2,H13,root,46,5,12.03,0.754,1.68,1.267,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H26 -> user@H07 -> guest@H07 -> root@H13
+G2,H13,root,47,5,12.14,0.747,1.68,1.254,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H27 -> user@H10 -> guest@H10 -> root@H13
+G2,H13,root,48,5,12.14,0.747,1.68,1.254,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H27 -> user@H07 -> guest@H07 -> root@H13
+G3,H21,user,1,5,10.23,0.894,1.68,1.501,guest@ATTACKER -> user@H03 -> guest@H03 -> root@H13 -> root@H26 -> user@H26 -> guest@H26 -> user@H18 -> guest@H18 -> user@H21
+G3,H21,user,2,5,11.01,0.827,1.68,1.389,guest@ATTACKER -> root@H04 -> user@H04 -> user@H07 -> guest@H07 -> user@H26 -> guest@H26 -> user@H18 -> guest@H18 -> user@H21
+G3,H21,user,3,5,11.01,0.827,1.68,1.389,guest@ATTACKER -> root@H04 -> user@H04 -> user@H10 -> guest@H10 -> user@H26 -> guest@H26 -> user@H18 -> guest@H18 -> user@H21
