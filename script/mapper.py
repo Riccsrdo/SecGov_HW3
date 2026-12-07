@@ -274,6 +274,33 @@ def load_attack_index(path):
                     "tactic": obj["name"],
                 }
 
+    # Follow the tactic order in the pinned Enterprise matrix.
+    matrices = [
+        obj for obj in bundle["objects"]
+        if obj.get("type") == "x-mitre-matrix"
+        and obj.get("name") == "Enterprise ATT&CK"
+        and not obj.get("revoked", False)
+        and not obj.get("x_mitre_deprecated", False)
+    ]
+
+    if len(matrices) != 1:
+        raise ValueError("Expected one active Enterprise ATT&CK matrix.")
+
+    by_id = {obj["id"]: obj for obj in bundle["objects"]}
+
+    ordered_names = [
+        by_id[ref]["x_mitre_shortname"]
+        for ref in matrices[0]["tactic_refs"]
+    ]
+
+    if (
+        len(ordered_names) != len(set(ordered_names))
+        or set(ordered_names) != set(tactics)
+    ):
+        raise ValueError("The matrix and active tactic list do not match.")
+
+    tactics = {name: tactics[name] for name in ordered_names}
+
     return techniques, tactics, metadata
 
 
@@ -479,6 +506,119 @@ def write_attack_table(path, rows):
         writer.writeheader()
         writer.writerows(rows)
 
+def build_tactic_counts(rows, tactics):
+    """Count each candidate technique once per tactic, keeping zero counts."""
+    buckets = {
+        tactic["tactic_id"]: set()
+        for tactic in tactics.values()
+    }
+
+    for row in rows:
+        if row["status"] != "mapped_candidate":
+            continue
+
+        if row["tactic_id"] not in buckets:
+            raise ValueError(
+                f"Unknown tactic in mapping: {row['tactic_id']}"
+            )
+
+        buckets[row["tactic_id"]].add(row["attack_technique"])
+
+    return [
+        {
+            "tactic_id": tactic["tactic_id"],
+            "tactic": tactic["tactic"],
+            "technique_count": len(buckets[tactic["tactic_id"]]),
+            "techniques": "; ".join(
+                sorted(buckets[tactic["tactic_id"]])
+            ),
+        }
+        for tactic in tactics.values()
+    ]
+
+
+def write_tactic_counts(path, counts):
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    with path.open("w", newline="", encoding="utf-8-sig") as handle:
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=[
+                "tactic_id", "tactic", "technique_count", "techniques"
+            ],
+        )
+        writer.writeheader()
+        writer.writerows(counts)
+
+def plot_tactic_heatmap(path, counts, version):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    values = [row["technique_count"] for row in counts]
+    labels = [
+        row["tactic"].replace(" ", "\n")
+        for row in counts
+    ]
+    maximum = max(max(values, default=0), 1)
+
+    fig, ax = plt.subplots(figsize=(16, 3.6))
+
+    heatmap = ax.imshow(
+        [values],
+        cmap="Blues",
+        vmin=0,
+        vmax=maximum,
+        aspect="auto",
+    )
+
+    ax.set_xticks(range(len(labels)))
+    ax.set_xticklabels(labels, fontsize=9)
+    ax.set_yticks([0])
+    ax.set_yticklabels(["Catalogue\ncandidates"], fontsize=10)
+    ax.tick_params(axis="both", length=0, pad=10)
+
+    for column, value in enumerate(values):
+        ax.text(
+            column,
+            0,
+            str(value),
+            ha="center",
+            va="center",
+            color="white" if value > maximum / 2 else "#17324d",
+            fontsize=14,
+            fontweight="bold",
+        )
+
+    ax.set_title(
+        f"ATT&CK Enterprise {version} - Candidate technique coverage",
+        fontsize=15,
+        pad=20,
+    )
+
+    colourbar = fig.colorbar(
+        heatmap, ax=ax, fraction=0.025, pad=0.02
+    )
+    colourbar.set_label("Distinct techniques", fontsize=9)
+    colourbar.set_ticks(range(maximum + 1))
+
+    fig.text(
+        0.5,
+        0.04,
+        "Each technique is counted once per tactic. "
+        "Catalogue associations do not establish attack feasibility or risk.",
+        ha="center",
+        fontsize=10,
+    )
+
+    fig.subplots_adjust(
+        left=0.09, right=0.94, top=0.76, bottom=0.33
+    )
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=180, bbox_inches="tight")
+    plt.close(fig)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", help="Path to network.json")
@@ -630,6 +770,27 @@ def main():
     print(
         f"Techniques requiring STRIDE review: {len(review_techniques)}"
     )
+    try:
+        tactic_counts = build_tactic_counts(attack_rows, tactics)
+
+        write_tactic_counts(
+            Path("output/tactic_counts.csv"),
+            tactic_counts,
+        )
+
+        plot_tactic_heatmap(
+            Path("output/tactic_heatmap.png"),
+            tactic_counts,
+            attack_metadata["version"],
+        )
+
+    except (OSError, ValueError, ImportError) as exc:
+        print(f"Heatmap error: {exc}", file=sys.stderr)
+        return 1
+
+    print(f"Tactics included in heatmap: {len(tactic_counts)}")
+    print("Saved to: output/tactic_counts.csv")
+    print("Saved to: output/tactic_heatmap.png")
     return 0
 
 

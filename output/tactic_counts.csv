@@ -1,0 +1,16 @@
+﻿tactic_id,tactic,technique_count,techniques
+TA0043,Reconnaissance,0,
+TA0042,Resource Development,0,
+TA0001,Initial Access,0,
+TA0002,Execution,2,T1574.006; T1574.007
+TA0003,Persistence,1,T1505.003
+TA0004,Privilege Escalation,2,T1134; T1548
+TA0005,Stealth,8,T1027; T1027.006; T1027.009; T1036.001; T1134; T1564.009; T1574.006; T1574.007
+TA0112,Defense Impairment,1,T1553.002
+TA0006,Credential Access,3,T1040; T1539; T1557
+TA0007,Discovery,1,T1040
+TA0008,Lateral Movement,2,T1550.001; T1563
+TA0009,Collection,2,T1185; T1557
+TA0011,Command and Control,0,
+TA0010,Exfiltration,0,
+TA0040,Impact,1,T1499
