@@ -19,6 +19,13 @@ py -3.14 -m pip install -r requirements.txt
 ```powershell
 py -3.14 script/fetch_data.py network.json
 ```
+### Validate the model and draw the Level-1 DFD
+
+The PNG also needs the Graphviz system package.
+
+```powershell
+py -3.14 script/loader.py network.json --emit-reachability output/reachability_matrix.csv --emit-dfd output/dfd_level1.png
+```
 
 ### Run the STRIDE assessment
 
@@ -52,13 +59,26 @@ This command requests path-risk results in `output/paths_risk.csv` and an attack
 
 The command is preserved as supplied. Its execution requires the version of `ag.py` that implements these command-line options and the required dependencies in the Python environment selected by `python`.
 
-### Run the STRIDE and mapping tests
+### Run the mitigation selection
+
+```powershell
+py -3.14 script/mitigate.py network.json
+```
+
+This writes `output/mitigation_plan.csv` (before/after for each goal, scenario and budget) and `output/critical_edges.csv`. It scores both attacker scenarios: S1 (external) and S2 (insider on H10).
+
+Useful options:
+
+- `--apply M03 M07` applies only the listed mitigations and prints the risk.
+- `--external-only` optimises against S1 only.
+- `--no-port-check` uses the same host-pair reachability as `ag.py`.
+
+### Run the tests
 
 ```powershell
 py -3.14 -m unittest discover -s test -p "test_*.py" -v
 ```
-
-The existing 18 tests cover STRIDE and mapping behaviour. They do not establish correctness of the attack-graph, path-risk or mitigation workflow.
+The tests cover STRIDE and mapping behaviour, input validation, and basic checks on the attack graph and mitigation selection.
 
 ## Reproducible source data
 
@@ -117,10 +137,16 @@ The attack-graph command above specifies these output paths:
 
 These outputs require separate validation using the integrated version of `ag.py`.
 
+### Mitigation selection
+
+| File in `output/` | Purpose |
+| --- | --- |
+| `mitigation_plan.csv` | Risk and surviving paths before and after each plan |
+| `critical_edges.csv` | Effect of removing each CVE, trust or misconfiguration alone |
+
 ## Open integration checks
 
 - Flows F5–F7 describe SSH to H20–H22, but those destinations have no SSH service declared. Confirm the intended model before resolving these warnings.
 - Align the DFD representation of data stores with the elements used by STRIDE.
 - Ensure the integrated version of `ag.py` includes Raffaele's command-line interface and path enumeration.
-- Verify service-port checks in the integrated attack graph. The older version examined during the ZIP review accepted any allowed destination port when constructing remote CVE edges. For example, it created a MySQL exploit edge from H18 to H20 despite the model permitting only port 22 on that route. Check whether this issue is resolved in the updated version.
-- After resolving merge conflicts, rerun the tests and the relevant commands before relying on the combined outputs in the final report.
+- `ag.py` checks reachability per host pair, not per port. `mitigate.py` adds the port check, so its path counts are lower than those of `ag.py`; the baseline target risks are the same.
