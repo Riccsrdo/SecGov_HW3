@@ -1,0 +1,8 @@
+{
+  "network": {
+    "zones": [{"id": "dmz", "trusted": false}],
+    "hosts": [
+      {"id": "H01", "name": "web-shop", "zone": "no-such-zone", "services": []}
+    ]
+  }
+}
