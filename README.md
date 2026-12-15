@@ -1,6 +1,6 @@
 # Security Governance HW3 — Threat Modeling
 
-This repository contains the group's threat-modeling work for Security Governance HW3. The instructions below cover the STRIDE assessment, attack-library mapping and the attack-graph command provided by Raffaele.
+This repository contains the group's threat-modeling work for Security Governance HW3. The instructions below cover the STRIDE assessment, attack-library mapping and the attack-graph command.
 
 ## Run from the repository root
 
